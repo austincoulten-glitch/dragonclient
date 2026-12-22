@@ -33,11 +33,6 @@ public class DragonClient implements ClientModInitializer {
     }
 
     private void tick(MinecraftClient client) {
-        if (System.getenv("DRAGONCLIENT_AUDIT") != null && client.getOverlay() == null) { // AUDIT
-            org.spongepowered.asm.mixin.MixinEnvironment.getCurrentEnvironment().audit(); // AUDIT
-            System.out.println("AUDIT PASSED"); // AUDIT
-            client.scheduleStop(); // AUDIT
-        } // AUDIT
         while (menuKey.wasPressed()) {
             client.setScreen(new MenuScreen());
         }

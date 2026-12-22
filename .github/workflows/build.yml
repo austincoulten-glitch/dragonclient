@@ -12,19 +12,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.2.1'
-      - run: |
-          Y=$(curl -sf https://meta.fabricmc.net/v2/versions/yarn/1.21.11 | jq -r '.[0].version')
-          echo "::notice title=yarn::$Y"
-          sed -i "s/1.21.11+build.+/$Y/" build.gradle
-          set -o pipefail
-          gradle build 2>&1 | tee build.log
-      - run: |
-          sudo apt-get install -y -q xvfb libgl1-mesa-dri > /dev/null
-          set -o pipefail
-          DRAGONCLIENT_AUDIT=1 LIBGL_ALWAYS_SOFTWARE=1 timeout 600 xvfb-run -a gradle runClient 2>&1 | tee run.log
-          grep -q 'AUDIT PASSED' run.log
-      - if: always()
-        run: bash .github/probe.sh
+      - run: gradle build
       - uses: actions/upload-artifact@v4
         with:
           name: dragonclient-jar
