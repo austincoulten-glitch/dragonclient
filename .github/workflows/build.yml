@@ -11,8 +11,12 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.12'
-      - run: gradle build
+          gradle-version: '9.2.1'
+      - run: |
+          set -o pipefail
+          gradle build 2>&1 | tee build.log
+      - if: always()
+        run: bash .github/probe.sh
       - uses: actions/upload-artifact@v4
         with:
           name: dragonclient-jar

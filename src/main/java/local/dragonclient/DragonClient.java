@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.option.KeyBinding;
+import net.minecraft.util.Identifier;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import org.lwjgl.glfw.GLFW;
@@ -21,10 +22,11 @@ public class DragonClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Config.load();
+        KeyBinding.Category category = KeyBinding.Category.create(Identifier.of("dragonclient", "main"));
         menuKey = KeyBindingHelper.registerKeyBinding(
-                new KeyBinding("Open dragonclient menu", GLFW.GLFW_KEY_RIGHT_SHIFT, "dragonclient"));
+                new KeyBinding("Open dragonclient menu", GLFW.GLFW_KEY_RIGHT_SHIFT, category));
         zoomKey = KeyBindingHelper.registerKeyBinding(
-                new KeyBinding("Zoom (hold)", GLFW.GLFW_KEY_C, "dragonclient"));
+                new KeyBinding("Zoom (hold)", GLFW.GLFW_KEY_C, category));
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
     }
 

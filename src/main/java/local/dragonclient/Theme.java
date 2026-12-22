@@ -1,7 +1,7 @@
 package local.dragonclient;
 
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 
@@ -38,7 +38,7 @@ public final class Theme {
     }
 
     public static void logo(DrawContext context, int x, int y, int size) {
-        context.drawTexture(RenderLayer::getGuiTextured, LOGO, x, y, 0f, 0f, size, size, size, size);
+        context.drawTexture(RenderPipelines.GUI_TEXTURED, LOGO, x, y, 0f, 0f, size, size, size, size);
     }
 
     /** Glowing sparks that drift upward. */

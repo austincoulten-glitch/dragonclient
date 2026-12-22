@@ -1,6 +1,7 @@
 package local.dragonclient;
 
 import java.util.List;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
@@ -61,7 +62,7 @@ public class MenuScreen extends Screen {
         int bob = Config.on("Animations") ? (int) (Math.sin(Theme.now() / 400.0) * 2) : 0;
         Theme.logo(context, x + 6, top + 4 + bob, 32);
         context.drawTextWithShadow(textRenderer, "dragonclient", x + 44, top + 11, Theme.LIGHT);
-        context.drawTextWithShadow(textRenderer, "v0.2.0", x + 44, top + 23, Theme.MUTED);
+        context.drawTextWithShadow(textRenderer, "v0.3.0", x + 44, top + 23, Theme.MUTED);
         context.drawTextWithShadow(textRenderer, "Options", x + w - 48, top + 16,
                 inOptions(mouseX, mouseY) ? Theme.TEXT : Theme.PURPLE);
 
@@ -103,7 +104,10 @@ public class MenuScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(Click click, boolean doubled) {
+        double mouseX = click.x();
+        double mouseY = click.y();
+        int button = click.button();
         if (inOptions(mouseX, mouseY)) {
             client.setScreen(new SettingsScreen(this, "Client options"));
             return true;
