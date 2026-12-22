@@ -34,12 +34,16 @@ public class DragonClient implements ClientModInitializer {
 
     private void tick(MinecraftClient client) {
         while (menuKey.wasPressed()) {
-            client.setScreen(new MenuScreen());
+            client.setScreen(new MenuScreen(null));
         }
         // Play the dragonclient intro once, when the title screen first appears.
         if (!introShown && client.getOverlay() == null && client.currentScreen instanceof TitleScreen title) {
             introShown = true;
-            if (Config.on("Intro")) client.setScreen(new IntroScreen(title));
+            if (Config.on("Intro")) client.setScreen(new IntroScreen(Config.on("Home screen") ? new HomeScreen() : title));
+        }
+        if (client.currentScreen instanceof TitleScreen && client.getOverlay() == null
+                && Config.on("Home screen") && !HomeScreen.classic) {
+            client.setScreen(new HomeScreen());
         }
         if (client.world != lastWorld) {
             lastWorld = client.world;

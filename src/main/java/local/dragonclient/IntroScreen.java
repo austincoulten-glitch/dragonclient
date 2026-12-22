@@ -19,7 +19,7 @@ public class IntroScreen extends Screen {
     @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
         context.fillGradient(0, 0, width, height, 0xFF05020A, 0xFF220A3A);
-        Theme.embers(context, width, height);
+        Theme.scene(context, width, height, width / 2, height / 2);
     }
 
     @Override

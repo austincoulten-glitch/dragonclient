@@ -33,6 +33,7 @@ public final class Config {
         P.putIfAbsent("on.Animations", "true");
         P.putIfAbsent("on.Embers", "true");
         P.putIfAbsent("on.Intro", "true");
+        P.putIfAbsent("on.Home screen", "true");
         save();
     }
 

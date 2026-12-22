@@ -38,7 +38,7 @@ public class SettingsScreen extends Screen {
                 sliders.add(new Slider("Size", "viewmodel.scale", 0.3f, 1.5f, 0.05f));
             }
             case "Crosshair" -> sliders.add(new Slider("Size", "crosshair.size", 1f, 12f, 1f));
-            default -> switches.addAll(List.of("Animations", "Embers", "Intro"));
+            default -> switches.addAll(List.of("Animations", "Embers", "Intro", "Home screen"));
         }
     }
 
@@ -52,7 +52,7 @@ public class SettingsScreen extends Screen {
 
     @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
-        Theme.background(context, width, height);
+        Theme.scene(context, width, height, mouseX, mouseY);
     }
 
     @Override
