@@ -17,6 +17,7 @@ import org.lwjgl.glfw.GLFW;
 
 public class DragonClient implements ClientModInitializer {
     public static KeyBinding zoomKey;
+    public static KeyBinding freeLookKey;
     private static KeyBinding menuKey;
     private boolean addedNightVision;
     private boolean chunkBorders;
@@ -31,6 +32,8 @@ public class DragonClient implements ClientModInitializer {
                 new KeyBinding("Open dragonclient menu", GLFW.GLFW_KEY_RIGHT_SHIFT, category));
         zoomKey = KeyBindingHelper.registerKeyBinding(
                 new KeyBinding("Zoom (hold)", GLFW.GLFW_KEY_C, category));
+        freeLookKey = KeyBindingHelper.registerKeyBinding(
+                new KeyBinding("Free look (hold)", GLFW.GLFW_KEY_LEFT_ALT, category));
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
         Effects.register();
         Extras.register();
@@ -59,6 +62,8 @@ public class DragonClient implements ClientModInitializer {
             addedNightVision = false;
         }
         Extras.tick(client);
+        Options.tick(client);
+        if (!FreeLook.active()) FreeLook.yaw = FreeLook.pitch = 0f;
         if (client.player == null) {
             return;
         }

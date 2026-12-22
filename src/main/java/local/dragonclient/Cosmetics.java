@@ -10,6 +10,7 @@ import net.minecraft.client.render.entity.feature.FeatureRendererContext;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.util.Identifier;
 
 /** Hats drawn on your own player: a 3D dragon head and a cone hat. */
@@ -27,6 +28,14 @@ public class Cosmetics extends FeatureRenderer<PlayerEntityRenderState, PlayerEn
         if (client.player == null || state.id != client.player.getId() || state.invisible) return;
         boolean dragon = Config.on("Dragon hat");
         boolean cone = Config.on("China hat");
+        if (Config.on("Sword on your hip") && client.player.getInventory().containsAny(
+                stack -> stack.isIn(ItemTags.SWORDS))) {
+            matrices.push();
+            getContextModel().body.applyTransform(matrices);
+            queue.submitCustom(matrices, RenderLayers.entityCutoutNoCull(WHITE),
+                    (entry, buffer) -> sword(entry, buffer, light));
+            matrices.pop();
+        }
         if (!dragon && !cone) return;
 
         matrices.push();
@@ -74,6 +83,12 @@ public class Cosmetics extends FeatureRenderer<PlayerEntityRenderState, PlayerEn
         quad(e, v, light, color, 0, 0, 1, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1);
         quad(e, v, light, color, -1, 0, 0, x0, y1, z1, x0, y1, z0, x0, y0, z0, x0, y0, z1);
         quad(e, v, light, color, 1, 0, 0, x1, y1, z0, x1, y1, z1, x1, y0, z1, x1, y0, z0);
+    }
+
+    private static void sword(MatrixStack.Entry e, VertexConsumer v, int light) {
+        box(e, v, light, 4.3f, 6, -0.5f, 5.1f, 10, 0.5f, 0xFF5A3A1E);      // grip
+        box(e, v, light, 4.2f, 10, -2, 5.2f, 11, 2, 0xFFE8B84C);           // guard
+        box(e, v, light, 4.4f, 11, -1, 5, 22, 1, 0xFFC478FF);              // blade
     }
 
     private static void cone(MatrixStack.Entry e, VertexConsumer v, int light) {

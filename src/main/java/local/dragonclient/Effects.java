@@ -1,9 +1,16 @@
 package local.dragonclient;
 
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.TntEntity;
+import net.minecraft.entity.mob.CreeperEntity;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.util.ActionResult;
@@ -44,11 +51,38 @@ public final class Effects {
         }
     }
 
+    private static Set<Entity> explosives = new HashSet<>();
+    private static final Set<Entity> fallen = Collections.newSetFromMap(new WeakHashMap<>());
+
+    /** Death animations and explosion bursts. */
+    private static void watch(MinecraftClient client) {
+        Set<Entity> now = new HashSet<>();
+        for (Entity entity : client.world.getEntities()) {
+            if (entity instanceof TntEntity || entity instanceof CreeperEntity) now.add(entity);
+            if (entity instanceof LivingEntity living && living.isDead() && fallen.add(living)
+                    && Config.on("Death animations")) {
+                burst(ParticleTypes.SOUL_FIRE_FLAME, living.getX(), living.getBodyY(0.5), living.getZ(), 30, 0.25);
+            }
+        }
+        for (Entity old : explosives) {
+            boolean exploded = old instanceof TntEntity || (old instanceof CreeperEntity c && c.getFuseSpeed() > 0);
+            if (!now.contains(old) && exploded && Config.on("Explosions")) {
+                burst(ParticleTypes.END_ROD, old.getX(), old.getY() + 0.5, old.getZ(), 80, 1.2);
+            }
+        }
+        explosives = now;
+    }
+
     public static void tick(MinecraftClient client) {
         ClientPlayerEntity player = client.player;
         age++;
         double x = player.getX(), y = player.getY(), z = player.getZ();
 
+        watch(client);
+        if (Config.on("Hand sway")) { // "Hand sway" holds your hand still while you turn.
+            player.renderYaw = player.lastRenderYaw = player.getYaw();
+            player.renderPitch = player.lastRenderPitch = player.getPitch();
+        }
         if (target != null) {
             if (Theme.now() - targetSince > 8000) {
                 target = null;

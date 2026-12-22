@@ -1,12 +1,14 @@
 package local.dragonclient.mixin;
 
 import local.dragonclient.Config;
+import local.dragonclient.Theme;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.item.HeldItemRenderer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Hand;
+import net.minecraft.util.math.RotationAxis;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -26,6 +28,10 @@ public class HeldItemMixin {
             float swing, ItemStack item, float equip, MatrixStack matrices,
             OrderedRenderCommandQueue queue, int light, CallbackInfo ci) {
         matrices.push();
+        if (Config.on("Viewmodel effects")) { // gentle float and sway
+            matrices.translate(0f, Theme.wave(400.0, 0) * 0.025f, 0f);
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(Theme.wave(600.0, 1) * 3f));
+        }
         if (Config.on("Viewmodel")) {
             float side = hand == Hand.MAIN_HAND ? 1f : -1f;
             matrices.translate(side * Config.num("viewmodel.x", 0f),

@@ -11,7 +11,11 @@
     "SwingMixin",
     "HeldItemMixin",
     "CrosshairMixin",
-    "ScreenMixin"
+    "ScreenMixin",
+    "CameraMixin",
+    "LookMixin",
+    "ProjectionMixin",
+    "LabelMixin"
   ],
   "injectors": { "defaultRequire": 1 }
 }

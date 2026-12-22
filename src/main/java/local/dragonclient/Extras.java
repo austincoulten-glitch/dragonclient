@@ -36,6 +36,10 @@ public final class Extras {
             context.fill(x + 4, 25, x + w - 4, 30, Theme.ROW_HOVER);
             context.fill(x + 4, 25, x + 4 + (int) ((w - 8) * health), 30, Theme.LIGHT);
         }
+        if (Config.on("Your name")) {
+            context.drawTextWithShadow(client.textRenderer, client.player.getName().getString(), 6,
+                    context.getScaledWindowHeight() - 14, Theme.LIGHT);
+        }
         if (Config.on("Light levels")) {
             BlockPos pos = client.player.getBlockPos();
             int block = client.world.getLightLevel(LightType.BLOCK, pos);
