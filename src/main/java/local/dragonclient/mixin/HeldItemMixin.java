@@ -2,6 +2,8 @@ package local.dragonclient.mixin;
 
 import local.dragonclient.Config;
 import local.dragonclient.Theme;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.item.HeldItemRenderer;
@@ -28,6 +30,13 @@ public class HeldItemMixin {
             float swing, ItemStack item, float equip, MatrixStack matrices,
             OrderedRenderCommandQueue queue, int light, CallbackInfo ci) {
         matrices.push();
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (Config.on("Block animation") && hand == Hand.MAIN_HAND && item.isIn(ItemTags.SWORDS)
+                && client.options.useKey.isPressed()) {
+            matrices.translate(-0.18f, 0.05f, 0f);
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(35f));
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(25f));
+        }
         if (Config.on("Viewmodel effects")) { // gentle float and sway
             matrices.translate(0f, Theme.wave(400.0, 0) * 0.025f, 0f);
             matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(Theme.wave(600.0, 1) * 3f));

@@ -18,7 +18,7 @@ public class HomeScreen extends Screen {
             "Singleplayer", "Multiplayer", "dragonclient mods", "Options", "Quit game"};
 
     private final float[] hover = new float[BUTTONS.length];
-    private final DragonRagdoll dragon = new DragonRagdoll();
+    private final Toys toys = new Toys();
     private long opened = -1;
     private long lastFrame;
 
@@ -63,29 +63,19 @@ public class HomeScreen extends Screen {
             int half = 80 + (int) (14 * hover[i]);
             int bx = cx + (int) ((1f - in) * (i % 2 == 0 ? -width : width));
             int by = buttonTop(i);
-            int edge = Theme.mix(0xFF4A2478, Theme.LIGHT, hover[i]);
-            context.fill(bx - half - 1, by - 1, bx + half + 1, by + 21, edge);
-            context.fill(bx - half, by, bx + half, by + 20, Theme.mix(Theme.ROW, Theme.ROW_HOVER, hover[i]));
-            context.fill(bx - half, by, bx - half + 3, by + 20, Theme.PURPLE);
-            context.fill(bx + half - 3, by, bx + half, by + 20, Theme.PURPLE);
-            if (over) {
-                // A shine that sweeps across the hovered button.
-                int sweep = (int) (Theme.now() % 900 * (half * 2 + 30) / 900) - 15;
-                int from = Math.max(0, sweep - 10);
-                int to = Math.min(half * 2, sweep + 10);
-                if (to > from) context.fill(bx - half + from, by, bx - half + to, by + 20, 0x28FFFFFF);
-            }
-            context.drawCenteredTextWithShadow(textRenderer, BUTTONS[i], bx, by + 6, Theme.TEXT);
+            UI.round(context, bx - half - 1, by - 1, half * 2 + 2, 22, 11,
+                    Theme.mix(0xFF4A2478, Theme.LIGHT, hover[i]));
+            UI.round(context, bx - half, by, half * 2, 20, 10, Theme.mix(0xFF231238, 0xFF4A2278, hover[i]));
+            UI.centered(context, BUTTONS[i], bx, by + 6, Theme.TEXT);
         }
 
-        context.drawTextWithShadow(textRenderer, "v0.5.0", 6, height - 12, Theme.MUTED);
+        UI.brand(context, 6, height - 24);
+        UI.text(context, "v0.6.0", 6, 6, Theme.MUTED);
         String link = "Classic menu";
-        context.drawTextWithShadow(textRenderer, link, width - textRenderer.getWidth(link) - 6, height - 12,
+        UI.text(context, link, width - UI.width(link) - 6, height - 12,
                 overClassic(mouseX, mouseY) ? Theme.TEXT : Theme.MUTED);
         super.render(context, mouseX, mouseY, delta);
-        if (width / 2 - 100 >= 80) {
-            dragon.render(context, width / 2f + 100, width - 6, height - 16, mouseX, mouseY);
-        }
+        toys.render(context, width, height);
     }
 
     /** Sparks circling the logo, half behind it and half in front. */
@@ -110,7 +100,7 @@ public class HomeScreen extends Screen {
     }
 
     private boolean overClassic(double mx, double my) {
-        return mx >= width - textRenderer.getWidth("Classic menu") - 6 && my >= height - 14;
+        return mx >= width - UI.width("Classic menu") - 6 && my >= height - 14;
     }
 
     @Override
@@ -127,20 +117,12 @@ public class HomeScreen extends Screen {
             case 3 -> client.setScreen(new OptionsScreen(this, client.options));
             case 4 -> client.setScreen(new QuitScreen(this));
             default -> {
-                return width / 2 - 100 >= 80 && dragon.grab(click.x(), click.y());
+                double dx = click.x() - width / 2.0;
+                double dy = click.y() - (6 + logoSize() / 2.0);
+                toys.click(click.x(), click.y(), width, height, Math.hypot(dx, dy) < logoSize() / 2.0);
+                return true;
             }
         }
-        return true;
-    }
-
-    @Override
-    public boolean mouseDragged(Click click, double dx, double dy) {
-        return true;
-    }
-
-    @Override
-    public boolean mouseReleased(Click click) {
-        dragon.release();
         return true;
     }
 

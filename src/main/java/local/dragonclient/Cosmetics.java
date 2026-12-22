@@ -36,6 +36,16 @@ public class Cosmetics extends FeatureRenderer<PlayerEntityRenderState, PlayerEn
                     (entry, buffer) -> sword(entry, buffer, light));
             matrices.pop();
         }
+        if (Config.on("Realistic capes")) {
+            matrices.push();
+            getContextModel().body.applyTransform(matrices);
+            boolean moving = client.player.getVelocity().horizontalLengthSquared() > 0.001;
+            queue.submitCustom(matrices, RenderLayers.entityCutoutNoCull(WHITE),
+                    (entry, buffer) -> cape(entry, buffer, light, moving));
+            queue.submitCustom(matrices, RenderLayers.entityCutoutNoCull(Identifier.of("dragonclient", "dragon_head.png")),
+                    (entry, buffer) -> emblem(entry, buffer, light, moving));
+            matrices.pop();
+        }
         if (!dragon && !cone) return;
 
         matrices.push();
@@ -83,6 +93,30 @@ public class Cosmetics extends FeatureRenderer<PlayerEntityRenderState, PlayerEn
         quad(e, v, light, color, 0, 0, 1, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1);
         quad(e, v, light, color, -1, 0, 0, x0, y1, z1, x0, y1, z0, x0, y0, z0, x0, y0, z1);
         quad(e, v, light, color, 1, 0, 0, x1, y1, z0, x1, y1, z1, x1, y0, z1, x1, y0, z0);
+    }
+
+    /** How far back the cape hangs at a given strip, 0 at the shoulders. */
+    private static float capeZ(int strip, boolean moving) {
+        float sway = (float) Math.sin(Theme.now() / (moving ? 120.0 : 500.0) - strip * 0.6) * (moving ? 0.6f : 0.15f);
+        return (2.6f + strip * (moving ? 0.75f : 0.18f) + sway * strip / 10f) / 16f;
+    }
+
+    private static void cape(MatrixStack.Entry e, VertexConsumer v, int light, boolean moving) {
+        for (int i = 0; i < 10; i++) {
+            float y0 = i * 1.6f / 16f, y1 = (i + 1) * 1.6f / 16f;
+            float z0 = capeZ(i, moving), z1 = capeZ(i + 1, moving);
+            float half = 5f / 16f;
+            quad(e, v, light, i == 9 ? 0xFFE8B84C : 0xFF3A1860, 0, 0, 1,
+                    -half, y0, z0, half, y0, z0, half, y1, z1, -half, y1, z1);
+        }
+    }
+
+    private static void emblem(MatrixStack.Entry e, VertexConsumer v, int light, boolean moving) {
+        float[][] corners = {{-4, 3, 0, 0}, {4, 3, 1, 0}, {4, 7, 1, 1}, {-4, 7, 0, 1}};
+        for (float[] c : corners) {
+            v.vertex(e, c[0] / 16f, c[1] * 1.6f / 16f, capeZ((int) c[1], moving) + 0.004f).color(0xFFFFFFFF)
+                    .texture(c[2], c[3]).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(e, 0, 0, 1);
+        }
     }
 
     private static void sword(MatrixStack.Entry e, VertexConsumer v, int light) {

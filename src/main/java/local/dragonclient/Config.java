@@ -35,6 +35,8 @@ public final class Config {
         P.putIfAbsent("on.Intro", "true");
         P.putIfAbsent("on.Home screen", "true");
         P.putIfAbsent("on.Theme menus", "true");
+        P.putIfAbsent("on.Watermark", "true");
+        P.putIfAbsent("accent", "FFC478FF");
         save();
     }
 

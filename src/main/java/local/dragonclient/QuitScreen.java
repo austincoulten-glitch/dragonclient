@@ -30,8 +30,7 @@ public class QuitScreen extends Screen {
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         Theme.frame(context, width / 2 - 120, height / 2 - 70, 240, 134);
         Theme.logo(context, width / 2 - 28, height / 2 - 64 + Math.round(Theme.wave(400.0, 0) * 2), 56);
-        context.drawCenteredTextWithShadow(textRenderer, "Leaving the nest already?", width / 2, height / 2 + 8,
-                Theme.TEXT);
+        UI.centered(context, "Leaving the nest already?", width / 2, height / 2 + 8, Theme.TEXT);
         super.render(context, mouseX, mouseY, delta);
     }
 

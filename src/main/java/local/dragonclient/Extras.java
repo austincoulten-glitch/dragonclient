@@ -24,6 +24,7 @@ public final class Extras {
     private static void hud(DrawContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.player == null || client.options.hudHidden) return;
+        if (Config.on("Watermark")) UI.brand(context, context.getScaledWindowWidth() - UI.width("dragonclient") - 31, 6);
         if (Config.on("Target") && client.crosshairTarget instanceof EntityHitResult hit
                 && hit.getEntity() instanceof LivingEntity living) {
             int w = 120;

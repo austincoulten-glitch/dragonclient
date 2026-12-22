@@ -15,11 +15,11 @@ public class MenuScreen extends Screen {
     private static final List<Module> MODULES = List.of(
             new Module("Dragon hat", "3D dragon head on you", "Style", false, "D"),
             new Module("China hat", "Cone hat on you", "Style", false, "^"),
-            new Module("Auras", "Sparks circle you", "Style", false, "O"),
+            new Module("Auras", "Sparks circle you", "Style", true, "O"),
             new Module("Trails", "Trail while moving", "Style", false, "~"),
-            new Module("Jump & land", "Puffs when you jump", "Style", false, "J"),
+            new Module("Jump circles", "Dragon ring on jump", "Style", true, "J"),
             new Module("Ambient particles", "Floating lights", "World", false, "*"),
-            new Module("Hit effects", "Sparks on hit", "Style", false, "X"),
+            new Module("Hit effects", "Sparks on hit", "Style", true, "X"),
             new Module("Kill effects", "Burst on kill", "Style", false, "K"),
             new Module("Target", "Health of your target", "HUD", false, "T"),
             new Module("Light levels", "Light where you stand", "HUD", false, "L"),
@@ -38,6 +38,17 @@ public class MenuScreen extends Screen {
             new Module("Menu blur", "Turns off menu blur", "HUD", false, "M"),
             new Module("Lower detail", "Fewer effects, more FPS", "World", false, "L"),
             new Module("Sound filters", "Mutes weather, ambience", "World", false, "Q"),
+            new Module("Block outline", "Glowing block edges", "World", true, ""),
+            new Module("Clear glass", "Cleaner glass", "World", false, ""),
+            new Module("Clear water", "See through water", "World", false, ""),
+            new Module("Hide plants", "Hides grass and ferns", "World", false, ""),
+            new Module("Custom totem", "dragonclient totem", "Style", false, ""),
+            new Module("Knives", "Swords become knives", "Style", false, ""),
+            new Module("Glint color", "Purple enchant shine", "Style", false, ""),
+            new Module("Realistic capes", "Waving dragon cape", "Style", false, ""),
+            new Module("Block animation", "Old-style sword block", "HUD", false, ""),
+            new Module("Item and body glow", "Outline on yourself", "Style", false, ""),
+            new Module("Particles", "Extra crits on hit", "Style", true, ""),
             new Module("Zoom", "Hold C to zoom in", "Camera", true, "Z"),
             new Module("Fullbright", "See in the dark", "World", false, "\u2600"),
             new Module("Time changer", "Pick the time of day", "World", true, "\u231A"),
@@ -79,7 +90,7 @@ public class MenuScreen extends Screen {
         h = Math.min(236, height - 16);
         x = (width - w) / 2;
         y = (height - h) / 2;
-        search = new TextFieldWidget(textRenderer, x + w - 122, y + 16, 110, 12, Text.literal("Search"));
+        search = new TextFieldWidget(textRenderer, x + w - 119, y + 17, 104, 12, Text.literal("Search"));
         search.setDrawsBackground(false);
         search.setText(query);
         search.setChangedListener(value -> {
@@ -128,68 +139,48 @@ public class MenuScreen extends Screen {
         context.getMatrices().translate(0, rise);
 
         Theme.frame(context, x, y, w, h);
-        Theme.logo(context, x + 6, y + 4 + Math.round(Theme.wave(400.0, 0) * 2), 34);
-        Theme.title(context, "dragonclient", x + 100, y + 14, 1.5f);
-        context.fill(x + w - 128, y + 12, x + w - 8, y + 30, search.isFocused() ? Theme.LIGHT : 0xFF4A2478);
-        context.fill(x + w - 127, y + 13, x + w - 9, y + 29, 0xFF1A0C2C);
-        if (query.isEmpty() && !search.isFocused()) {
-            context.drawTextWithShadow(textRenderer, "Search...", x + w - 122, y + 16, Theme.MUTED);
-        }
+        Theme.logo(context, x + 8, y + 7 + Math.round(Theme.wave(400.0, 0)), 28);
+        UI.text(context, "dragonclient", x + 42, y + 13, Theme.TEXT);
+        UI.text(context, MODULES.stream().filter(m -> Config.on(m.name())).count() + " of " + MODULES.size()
+                + " mods on", x + 42, y + 25, Theme.MUTED);
+        UI.round(context, x + w - 128, y + 12, 120, 18, 9, search.isFocused() ? Theme.PURPLE : 0xFF2C1848);
+        if (query.isEmpty() && !search.isFocused()) UI.text(context, "Search mods", x + w - 118, y + 17, Theme.MUTED);
 
-        context.fill(x, y + 42, x + SIDE, y + h, 0x60000000);
         for (int i = 0; i < TABS.length; i++) {
-            int ty = y + 48 + i * 22;
+            int ty = y + 48 + i * 21;
             boolean selected = tab.equals(TABS[i]);
-            if (selected) {
-                context.fill(x + 4, ty, x + SIDE - 4, ty + 18, Theme.ROW_HOVER);
-                context.fill(x + 4, ty, x + 6, ty + 18, Theme.LIGHT);
-            }
-            context.drawTextWithShadow(textRenderer, TABS[i], x + 14, ty + 5,
+            if (selected) UI.round(context, x + 6, ty, SIDE - 10, 18, 9, Theme.PURPLE);
+            UI.text(context, TABS[i], x + 16, ty + 5,
                     selected || tabAt(mouseX, mouseY) == i ? Theme.TEXT : Theme.MUTED);
         }
-        context.drawTextWithShadow(textRenderer, "Options", x + 14, y + h - 30,
-                overOptions(mouseX, mouseY) ? Theme.TEXT : Theme.PURPLE);
-        context.drawTextWithShadow(textRenderer, "Close", x + 14, y + h - 15,
-                overClose(mouseX, mouseY) ? Theme.TEXT : Theme.PURPLE);
+        UI.text(context, "Options", x + 16, y + h - 30, overOptions(mouseX, mouseY) ? Theme.TEXT : Theme.LIGHT);
+        UI.text(context, "Close", x + 16, y + h - 15, overClose(mouseX, mouseY) ? Theme.TEXT : Theme.LIGHT);
 
-        context.enableScissor(x + SIDE, y + 42, x + w, y + h - 3);
+        context.enableScissor(x + SIDE, y + 42, x + w, y + h - 4);
         List<Integer> shown = visible();
         int cw = cardWidth();
         for (int slot = 0; slot < shown.size(); slot++) {
             int i = shown.get(slot);
             Module m = MODULES.get(i);
-            float in = Theme.ease(switched + slot * 35L, 300f);
             int cx = cardX(slot);
-            int cy = cardY(slot) + (int) ((1f - in) * 60);
+            int cy = cardY(slot) + (int) ((1f - Theme.ease(switched + Math.min(slot, 10) * 35L, 300f)) * 60);
+            if (cy > y + h || cy + CARD_H < y + 40) continue;
             boolean over = cardAt(mouseX, mouseY) == slot;
-            boolean on = Config.on(m.name());
             hover[i] += ((over ? 1f : 0f) - hover[i]) * step;
-            knob[i] += ((on ? 1f : 0f) - knob[i]) * step;
-
-            int edge = Theme.mix(Theme.mix(0xFF341A54, Theme.PURPLE, hover[i]), Theme.LIGHT, knob[i]);
-            context.fill(cx, cy, cx + cw, cy + CARD_H, edge);
-            context.fill(cx + 1, cy + 1, cx + cw - 1, cy + CARD_H - 1,
-                    Theme.mix(0xFF1D0F30, 0xFF35185A, Math.max(hover[i], knob[i] * 0.7f)));
-            context.fill(cx + 5, cy + 6, cx + 23, cy + 24, Theme.mix(0xFF0F0719, Theme.PURPLE, knob[i]));
-            context.drawCenteredTextWithShadow(textRenderer, m.glyph(), cx + 14, cy + 11, Theme.TEXT);
-            context.drawTextWithShadow(textRenderer, textRenderer.trimToWidth(m.name(), cw - 32), cx + 28, cy + 7,
-                    Theme.TEXT);
-            context.drawTextWithShadow(textRenderer, textRenderer.trimToWidth(m.about(), cw - 32), cx + 28, cy + 17,
-                    Theme.MUTED);
-
-            int tx = cx + cw - 28;
-            context.fill(tx, cy + 28, tx + 22, cy + 36, Theme.mix(0xFF3A3048, Theme.PURPLE, knob[i]));
-            int kx = tx + 1 + (int) (12 * knob[i]);
-            context.fill(kx, cy + 29, kx + 8, cy + 35, Theme.TEXT);
+            knob[i] += ((Config.on(m.name()) ? 1f : 0f) - knob[i]) * step;
+            UI.round(context, cx, cy, cw, CARD_H, 8,
+                    Theme.mix(Theme.mix(0xFF2A1A40, 0xFF4A2A70, hover[i]), Theme.PURPLE, knob[i]));
+            UI.round(context, cx + 1, cy + 1, cw - 2, CARD_H - 2, 7,
+                    Theme.mix(0xFF1A0E2C, 0xFF2E1650, Math.max(hover[i], knob[i] * 0.6f)));
+            UI.fitted(context, m.name(), cx + 8, cy + 6, cw - 38, Theme.TEXT);
+            UI.fitted(context, m.about(), cx + 8, cy + 17, cw - 14, Theme.MUTED);
+            UI.toggle(context, cx + cw - 26, cy + 5, knob[i]);
             if (m.settings()) {
-                context.drawTextWithShadow(textRenderer, "\u2699 edit", cx + 6, cy + 28,
+                UI.text(context, "Settings \u203a", cx + 8, cy + 28,
                         overEdit(mouseX, mouseY, slot) ? Theme.TEXT : Theme.LIGHT);
             }
         }
-        if (shown.isEmpty()) {
-            context.drawCenteredTextWithShadow(textRenderer, "Nothing matches", x + (w + SIDE) / 2, y + 90,
-                    Theme.MUTED);
-        }
+        if (shown.isEmpty()) UI.centered(context, "Nothing matches", x + (w + SIDE) / 2, y + 90, Theme.MUTED);
         context.disableScissor();
         super.render(context, mouseX, mouseY, delta);
         context.getMatrices().popMatrix();
@@ -198,7 +189,7 @@ public class MenuScreen extends Screen {
     private int tabAt(double mx, double my) {
         if (mx < x + 4 || mx >= x + SIDE - 4) return -1;
         for (int i = 0; i < TABS.length; i++) {
-            if (my >= y + 48 + i * 22 && my < y + 66 + i * 22) return i;
+            if (my >= y + 48 + i * 21 && my < y + 66 + i * 21) return i;
         }
         return -1;
     }
@@ -223,7 +214,7 @@ public class MenuScreen extends Screen {
     }
 
     private boolean overEdit(double mx, double my, int slot) {
-        return mx >= cardX(slot) && mx < cardX(slot) + 44 && my >= cardY(slot) + 26 && my < cardY(slot) + CARD_H;
+        return mx >= cardX(slot) && mx < cardX(slot) + 60 && my >= cardY(slot) + 26 && my < cardY(slot) + CARD_H;
     }
 
     @Override

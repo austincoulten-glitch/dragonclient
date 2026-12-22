@@ -21,7 +21,10 @@ public class CrosshairMixin {
         int y = context.getScaledWindowHeight() / 2;
         int size = (int) Config.num("crosshair.size", 4f);
         int color = Config.color("crosshair.color", 0xFF00FF00);
-        context.fill(x - size, y, x + size + 1, y + 1, color);
-        context.fill(x, y - size, x + 1, y + size + 1, color);
+        int gap = (int) Config.num("crosshair.gap", 0f);
+        context.fill(x - gap - size, y, x - gap + 1, y + 1, color);
+        context.fill(x + gap, y, x + gap + size + 1, y + 1, color);
+        context.fill(x, y - gap - size, x + 1, y - gap + 1, color);
+        context.fill(x, y + gap, x + 1, y + gap + size + 1, color);
     }
 }

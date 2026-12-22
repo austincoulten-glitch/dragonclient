@@ -21,7 +21,6 @@ public final class Effects {
     private static final Random RANDOM = Random.create();
     private static LivingEntity target;
     private static long targetSince;
-    private static boolean wasOnGround = true;
     private static int age;
 
     public static void register() {
@@ -29,7 +28,11 @@ public final class Effects {
             MinecraftClient client = MinecraftClient.getInstance();
             if (world.isClient() && player == client.player) {
                 if (Config.on("Hit effects")) {
-                    burst(ParticleTypes.ENCHANTED_HIT, entity.getX(), entity.getBodyY(0.6), entity.getZ(), 14, 0.4);
+                    burst(ParticleTypes.ENCHANTED_HIT, entity.getX(), entity.getBodyY(0.6), entity.getZ(), (int) Config.num("hit.count", 14), 0.4);
+                }
+                if (Config.on("Particles")) {
+                    burst(ParticleTypes.CRIT, entity.getX(), entity.getBodyY(0.6), entity.getZ(),
+                            (int) Config.num("particles.count", 12), 0.9);
                 }
                 if (entity instanceof LivingEntity living) {
                     target = living;
@@ -95,8 +98,9 @@ public final class Effects {
         }
         if (Config.on("Auras")) {
             double a = age * 0.3;
-            for (int i = 0; i < 2; i++) {
-                double angle = a + i * Math.PI;
+            int count = (int) Config.num("aura.count", 2);
+            for (int i = 0; i < count; i++) {
+                double angle = a + i * Math.PI * 2 / count;
                 spawn(ParticleTypes.WITCH, x + Math.cos(angle) * 0.8, y + 0.2, z + Math.sin(angle) * 0.8, 0, 0, 0);
             }
         }
@@ -104,14 +108,6 @@ public final class Effects {
         if (Config.on("Trails") && moving) {
             spawn(ParticleTypes.REVERSE_PORTAL, x, y + 0.15, z, 0, 0.01, 0);
         }
-        boolean onGround = player.isOnGround();
-        if (Config.on("Jump & land") && onGround != wasOnGround) {
-            for (int i = 0; i < 16; i++) {
-                double angle = i * Math.PI / 8;
-                spawn(ParticleTypes.CLOUD, x, y + 0.05, z, Math.cos(angle) * 0.12, 0, Math.sin(angle) * 0.12);
-            }
-        }
-        wasOnGround = onGround;
         if (Config.on("Ambient particles") && age % 3 == 0) {
             spawn(ParticleTypes.END_ROD, x + (RANDOM.nextDouble() - 0.5) * 16, y + RANDOM.nextDouble() * 6,
                     z + (RANDOM.nextDouble() - 0.5) * 16, 0, 0.01, 0);

@@ -15,7 +15,8 @@
     "CameraMixin",
     "LookMixin",
     "ProjectionMixin",
-    "LabelMixin"
+    "LabelMixin",
+    "GlowMixin"
   ],
   "injectors": { "defaultRequire": 1 }
 }

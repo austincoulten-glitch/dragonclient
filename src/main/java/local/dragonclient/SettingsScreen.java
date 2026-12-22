@@ -8,17 +8,19 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 
-/** One themed settings page, used by every module that has options. */
+/** One clean settings page: sliders, choices, switches and color dots. */
 public class SettingsScreen extends Screen {
-    private record Slider(String label, String key, float min, float max, float step) {}
+    private enum Kind { SLIDER, CHOICE, SWITCH, COLOR }
+
+    private record Row(Kind kind, String label, String key, float min, float max, float step, String[] choices) {}
 
     private static final int[] COLORS = {
             0xFFC478FF, 0xFFFFFFFF, 0xFF78FFBE, 0xFFFF5A78, 0xFFFFD24A, 0xFF5AC8FF};
+    private static final int ROW_H = 30;
 
     private final Screen parent;
     private final String page;
-    private final List<Slider> sliders = new ArrayList<>();
-    private final List<String> switches = new ArrayList<>();
+    private final List<Row> rows = new ArrayList<>();
     private long opened = -1;
     private int dragging = -1;
     private int x, y, w, h;
@@ -28,24 +30,64 @@ public class SettingsScreen extends Screen {
         this.parent = parent;
         this.page = page;
         switch (page) {
-            case "Zoom" -> sliders.add(new Slider("Zoom strength", "zoom.factor", 1.5f, 10f, 0.5f));
-            case "Time changer" -> sliders.add(new Slider("Time (6000 is noon)", "time.value", 0f, 23000f, 500f));
-            case "Swing speed" -> sliders.add(new Slider("Swing ticks (lower is faster)", "swing.ticks", 1f, 20f, 1f));
+            case "Zoom" -> slider("Zoom strength", "zoom.factor", 1.5f, 10f, 0.5f);
+            case "Time changer" -> slider("Time of day", "time.value", 0f, 23000f, 500f);
+            case "Swing speed" -> slider("Swing length (lower is faster)", "swing.ticks", 1f, 20f, 1f);
             case "Viewmodel" -> {
-                sliders.add(new Slider("Left / right", "viewmodel.x", -1f, 1f, 0.05f));
-                sliders.add(new Slider("Down / up", "viewmodel.y", -1f, 1f, 0.05f));
-                sliders.add(new Slider("Near / far", "viewmodel.z", -1f, 1f, 0.05f));
-                sliders.add(new Slider("Size", "viewmodel.scale", 0.3f, 1.5f, 0.05f));
+                slider("Left / right", "viewmodel.x", -1f, 1f, 0.05f);
+                slider("Down / up", "viewmodel.y", -1f, 1f, 0.05f);
+                slider("Near / far", "viewmodel.z", -1f, 1f, 0.05f);
+                slider("Size", "viewmodel.scale", 0.3f, 1.5f, 0.05f);
             }
-            case "Crosshair" -> sliders.add(new Slider("Size", "crosshair.size", 1f, 12f, 1f));
-            default -> switches.addAll(List.of("Animations", "Embers", "Intro", "Home screen", "Theme menus"));
+            case "Crosshair" -> {
+                slider("Size", "crosshair.size", 1f, 12f, 1f);
+                slider("Center gap", "crosshair.gap", 0f, 6f, 1f);
+                color("Color", "crosshair.color");
+            }
+            case "Jump circles" -> {
+                rows.add(new Row(Kind.CHOICE, "Design", "circle.style", 0, 2, 1,
+                        new String[] {"Dragon logo", "Ring", "Rune"}));
+                slider("Size", "circle.size", 0.5f, 3f, 0.1f);
+                slider("Seconds on screen", "circle.seconds", 0.4f, 3f, 0.1f);
+                color("Accent color", "accent");
+            }
+            case "Block outline" -> {
+                slider("Thickness", "outline.width", 1f, 6f, 1f);
+                color("Accent color", "accent");
+            }
+            case "Auras" -> slider("Sparks in the ring", "aura.count", 1f, 6f, 1f);
+            case "Hit effects" -> slider("Sparks per hit", "hit.count", 4f, 60f, 2f);
+            case "Particles" -> slider("Extra crit particles", "particles.count", 2f, 40f, 2f);
+            default -> {
+                color("Accent color", "accent");
+                for (String name : new String[] {"Watermark", "Animations", "Embers", "Intro", "Home screen",
+                        "Theme menus"}) {
+                    rows.add(new Row(Kind.SWITCH, name, name, 0, 1, 1, null));
+                }
+            }
         }
+    }
+
+    private void slider(String label, String key, float min, float max, float step) {
+        rows.add(new Row(Kind.SLIDER, label, key, min, max, step, null));
+    }
+
+    private void color(String label, String key) {
+        rows.add(new Row(Kind.COLOR, label, key, 0, 0, 1, null));
+    }
+
+    private int rowHeight() {
+        return Math.min(ROW_H, (h - 70) / Math.max(1, rows.size()));
+    }
+
+    private int rowY(int i) {
+        return y + 42 + i * rowHeight();
     }
 
     @Override
     protected void init() {
         w = Math.min(280, width - 20);
-        h = Math.min(220, height - 20);
+        h = Math.min(rows.size() * ROW_H + 72, height - 10);
         x = (width - w) / 2;
         y = (height - h) / 2;
     }
@@ -59,91 +101,98 @@ public class SettingsScreen extends Screen {
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         if (opened < 0) opened = Theme.now();
         super.render(context, mouseX, mouseY, delta);
-        int slide = (int) ((1f - Theme.ease(opened, 300f)) * 60);
-        Theme.frame(context, x + slide, y, w, h);
-        Theme.logo(context, x + slide + 6, y + 4, 28);
-        context.drawTextWithShadow(textRenderer, page, x + slide + 40, y + 14, Theme.LIGHT);
+        context.getMatrices().pushMatrix();
+        context.getMatrices().translate((1f - Theme.ease(opened, 300f)) * 50, 0);
+        Theme.frame(context, x, y, w, h);
+        Theme.logo(context, x + 10, y + 8, 24);
+        UI.text(context, page, x + 40, y + 12, Theme.TEXT);
+        UI.text(context, "dragonclient", x + 40, y + 24, Theme.MUTED);
 
-        for (int i = 0; i < sliders.size(); i++) {
-            Slider s = sliders.get(i);
-            int ry = y + 40 + i * 30;
-            float value = Config.num(s.key(), s.min());
-            float t = Math.max(0f, Math.min(1f, (value - s.min()) / (s.max() - s.min())));
-            String shown = String.format(Locale.ROOT, s.step() < 1 ? "%.2f" : "%.0f", value);
-            context.drawTextWithShadow(textRenderer, s.label() + ": " + shown, x + slide + 16, ry, Theme.TEXT);
-            context.fill(x + slide + 16, ry + 13, x + slide + w - 16, ry + 17, Theme.ROW_HOVER);
-            int kx = x + slide + 16 + (int) ((w - 32) * t);
-            context.fill(x + slide + 16, ry + 13, kx, ry + 17, Theme.PURPLE);
-            context.fill(kx - 3, ry + 10, kx + 3, ry + 20, Theme.LIGHT);
-        }
-
-        for (int i = 0; i < switches.size(); i++) {
-            String name = switches.get(i);
-            int ry = y + 40 + i * 30;
-            boolean on = Config.on(name);
-            context.fill(x + slide + 16, ry, x + slide + w - 16, ry + 22, Theme.ROW);
-            context.drawTextWithShadow(textRenderer, name, x + slide + 24, ry + 7, Theme.TEXT);
-            context.drawTextWithShadow(textRenderer, on ? "ON" : "OFF", x + slide + w - 42, ry + 7,
-                    on ? Theme.LIGHT : Theme.MUTED);
-        }
-
-        if (page.equals("Crosshair")) {
-            context.drawTextWithShadow(textRenderer, "Color", x + slide + 16, y + 76, Theme.TEXT);
-            int selected = Config.color("crosshair.color", COLORS[0]);
-            for (int i = 0; i < COLORS.length; i++) {
-                int sx = x + slide + 16 + i * 24;
-                if (COLORS[i] == selected) context.fill(sx - 2, y + 88, sx + 20, y + 110, Theme.TEXT);
-                context.fill(sx, y + 90, sx + 18, y + 108, COLORS[i]);
+        for (int i = 0; i < rows.size(); i++) {
+            Row row = rows.get(i);
+            int ry = rowY(i);
+            int rh = rowHeight();
+            UI.round(context, x + 8, ry, w - 16, rh - 3, 6, Theme.ROW);
+            switch (row.kind()) {
+                case SLIDER -> {
+                    float value = Config.num(row.key(), row.min());
+                    float t = Math.max(0f, Math.min(1f, (value - row.min()) / (row.max() - row.min())));
+                    String shown = String.format(Locale.ROOT, row.step() < 1 ? "%.2f" : "%.0f", value);
+                    UI.text(context, row.label(), x + 16, ry + 4, Theme.TEXT);
+                    UI.text(context, shown, x + w - 16 - UI.width(shown), ry + 4, Theme.LIGHT);
+                    int track = w - 40;
+                    int bar = ry + rh - 10;
+                    UI.round(context, x + 20, bar, track, 3, 2, Theme.ROW_HOVER);
+                    UI.round(context, x + 20, bar, Math.max(3, (int) (track * t)), 3, 2, Theme.PURPLE);
+                    UI.round(context, x + 16 + (int) (track * t), bar - 3, 9, 9, 5, Theme.TEXT);
+                }
+                case CHOICE -> {
+                    int pick = Math.max(0, Math.min(row.choices().length - 1, (int) Config.num(row.key(), 0)));
+                    UI.text(context, row.label(), x + 16, ry + rh / 2 - 5, Theme.TEXT);
+                    String shown = "\u2039  " + row.choices()[pick] + "  \u203a";
+                    UI.text(context, shown, x + w - 16 - UI.width(shown), ry + rh / 2 - 5, Theme.LIGHT);
+                }
+                case SWITCH -> {
+                    UI.text(context, row.label(), x + 16, ry + rh / 2 - 5, Theme.TEXT);
+                    UI.toggle(context, x + w - 36, ry + rh / 2 - 6, Config.on(row.key()) ? 1f : 0f);
+                }
+                case COLOR -> {
+                    UI.text(context, row.label(), x + 16, ry + rh / 2 - 5, Theme.TEXT);
+                    int selected = Config.color(row.key(), COLORS[0]);
+                    for (int c = 0; c < COLORS.length; c++) {
+                        int cx = x + w - 16 - (COLORS.length - c) * 17;
+                        int cy = ry + rh / 2 - 8;
+                        if (COLORS[c] == selected) UI.round(context, cx, cy, 15, 15, 8, Theme.TEXT);
+                        UI.round(context, cx + 2, cy + 2, 11, 11, 6, COLORS[c]);
+                    }
+                }
             }
         }
-
-        context.drawCenteredTextWithShadow(textRenderer, "< Back", width / 2 + slide, y + h - 16,
-                overBack(mouseX, mouseY) ? Theme.TEXT : Theme.PURPLE);
+        UI.centered(context, "\u2039 Back", width / 2, y + h - 17,
+                overBack(mouseX, mouseY) ? Theme.TEXT : Theme.LIGHT);
+        context.getMatrices().popMatrix();
     }
 
     private boolean overBack(double mx, double my) {
-        return Math.abs(mx - width / 2.0) < 30 && my >= y + h - 20 && my < y + h - 4;
+        return Math.abs(mx - width / 2.0) < 30 && my >= y + h - 22 && my < y + h - 4;
     }
 
     private void drag(double mouseX) {
-        Slider s = sliders.get(dragging);
-        float t = (float) Math.max(0, Math.min(1, (mouseX - x - 16) / (w - 32)));
-        float value = s.min() + Math.round(t * (s.max() - s.min()) / s.step()) * s.step();
-        Config.set(s.key(), String.format(Locale.ROOT, "%.2f", value));
+        Row row = rows.get(dragging);
+        float t = (float) Math.max(0, Math.min(1, (mouseX - x - 20) / (w - 40)));
+        float value = row.min() + Math.round(t * (row.max() - row.min()) / row.step()) * row.step();
+        Config.set(row.key(), String.format(Locale.ROOT, "%.2f", value));
     }
 
     @Override
     public boolean mouseClicked(Click click, boolean doubled) {
-        double mouseX = click.x();
-        double mouseY = click.y();
-        int button = click.button();
-        if (overBack(mouseX, mouseY)) {
+        double mx = click.x();
+        double my = click.y();
+        if (overBack(mx, my)) {
             close();
             return true;
         }
-        if (mouseX < x + 12 || mouseX > x + w - 12) return false;
-        for (int i = 0; i < sliders.size(); i++) {
-            int ry = y + 40 + i * 30;
-            if (mouseY >= ry + 8 && mouseY < ry + 22) {
-                dragging = i;
-                drag(mouseX);
-                return true;
+        if (mx < x + 8 || mx > x + w - 8) return false;
+        for (int i = 0; i < rows.size(); i++) {
+            Row row = rows.get(i);
+            if (my < rowY(i) || my >= rowY(i) + rowHeight() - 3) continue;
+            switch (row.kind()) {
+                case SLIDER -> {
+                    dragging = i;
+                    drag(mx);
+                }
+                case CHOICE -> Config.set(row.key(),
+                        String.valueOf(((int) Config.num(row.key(), 0) + 1) % row.choices().length));
+                case SWITCH -> Config.toggle(row.key());
+                case COLOR -> {
+                    for (int c = 0; c < COLORS.length; c++) {
+                        int cx = x + w - 16 - (COLORS.length - c) * 17;
+                        if (mx >= cx && mx < cx + 17) Config.set(row.key(), String.format("%08X", COLORS[c]));
+                    }
+                }
             }
-        }
-        for (int i = 0; i < switches.size(); i++) {
-            int ry = y + 40 + i * 30;
-            if (mouseY >= ry && mouseY < ry + 22) {
-                Config.toggle(switches.get(i));
-                return true;
-            }
-        }
-        if (page.equals("Crosshair") && mouseY >= y + 90 && mouseY < y + 108) {
-            int i = (int) ((mouseX - x - 16) / 24);
-            if (i >= 0 && i < COLORS.length) {
-                Config.set("crosshair.color", String.format("%08X", COLORS[i]));
-                Config.save();
-                return true;
-            }
+            Config.save();
+            return true;
         }
         return false;
     }

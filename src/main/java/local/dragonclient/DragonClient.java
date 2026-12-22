@@ -37,6 +37,8 @@ public class DragonClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
         Effects.register();
         Extras.register();
+        World.register();
+        Packs.register();
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
             if (renderer instanceof PlayerEntityRenderer<?> player) {
                 helper.register(new Cosmetics(player));
@@ -45,6 +47,7 @@ public class DragonClient implements ClientModInitializer {
     }
 
     private void tick(MinecraftClient client) {
+        if (client.getOverlay() == null) client.getWindow().setTitle("dragonclient");
         while (menuKey.wasPressed()) {
             client.setScreen(new MenuScreen(null));
         }
@@ -63,11 +66,15 @@ public class DragonClient implements ClientModInitializer {
         }
         Extras.tick(client);
         Options.tick(client);
+        Packs.tick(client);
         if (!FreeLook.active()) FreeLook.yaw = FreeLook.pitch = 0f;
         if (client.player == null) {
             return;
         }
-        if (!client.isPaused()) Effects.tick(client);
+        if (!client.isPaused()) {
+            Effects.tick(client);
+            World.tick(client);
+        }
 
         // Fullbright: a night vision effect that exists only on your screen.
         if (Config.on("Fullbright")) {

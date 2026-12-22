@@ -152,10 +152,9 @@ public final class Theme {
     public static void frame(DrawContext context, int x, int y, int w, int h) {
         int edge = mix(PURPLE, LIGHT, 0.5f + 0.5f * wave(600.0, 0));
         for (int i = 6; i >= 2; i -= 2) {
-            context.fill(x - i, y - i, x + w + i, y + h + i, alpha(edge, 0.07f));
+            UI.round(context, x - i, y - i, w + i * 2, h + i * 2, 10 + i, alpha(edge, 0.07f));
         }
-        context.fill(x - 1, y - 1, x + w + 1, y + h + 1, edge);
-        context.fill(x, y, x + w, y + h, 0xFF120920);
-        context.fillGradient(x, y, x + w, y + 46, 0x80522090, 0x00000000);
+        UI.round(context, x - 1, y - 1, w + 2, h + 2, 11, edge);
+        UI.round(context, x, y, w, h, 10, 0xFF130A22);
     }
 }

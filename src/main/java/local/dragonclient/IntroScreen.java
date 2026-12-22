@@ -37,13 +37,13 @@ public class IntroScreen extends Screen {
         // Title types itself in, one letter at a time.
         String name = "dragonclient";
         int letters = (int) Math.min(name.length(), Math.max(0, (elapsed - 500) / 80));
-        context.drawCenteredTextWithShadow(textRenderer, name.substring(0, letters), cx, cy + 58, Theme.LIGHT);
+        UI.centered(context, name.substring(0, letters), cx, cy + 58, Theme.LIGHT);
 
         float progress = Math.min(1f, elapsed / LENGTH);
         context.fill(cx - 81, cy + 75, cx + 81, cy + 81, Theme.PURPLE);
         context.fill(cx - 80, cy + 76, cx + 80, cy + 80, 0xFF12081E);
         context.fill(cx - 80, cy + 76, cx - 80 + (int) (160 * progress), cy + 80, Theme.LIGHT);
-        context.drawCenteredTextWithShadow(textRenderer, "Click to skip", cx, height - 16, Theme.MUTED);
+        UI.centered(context, "Click to skip", cx, height - 16, Theme.MUTED);
 
         if (elapsed >= LENGTH) close();
     }
