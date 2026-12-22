@@ -1,0 +1,37 @@
+package local.dragonclient.mixin;
+
+import local.dragonclient.Config;
+import net.minecraft.client.network.AbstractClientPlayerEntity;
+import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.item.HeldItemRenderer;
+import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.Hand;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Mixin(HeldItemRenderer.class)
+public class HeldItemMixin {
+    @Inject(method = "renderFirstPersonItem", at = @At("HEAD"))
+    private void before(AbstractClientPlayerEntity player, float tickDelta, float pitch, Hand hand,
+            float swing, ItemStack item, float equip, MatrixStack matrices,
+            VertexConsumerProvider consumers, int light, CallbackInfo ci) {
+        matrices.push();
+        if (Config.on("Viewmodel")) {
+            float side = hand == Hand.MAIN_HAND ? 1f : -1f;
+            matrices.translate(side * Config.num("viewmodel.x", 0f),
+                    Config.num("viewmodel.y", 0f), Config.num("viewmodel.z", 0f));
+            float s = Config.num("viewmodel.scale", 1f);
+            matrices.scale(s, s, s);
+        }
+    }
+
+    @Inject(method = "renderFirstPersonItem", at = @At("RETURN"))
+    private void after(AbstractClientPlayerEntity player, float tickDelta, float pitch, Hand hand,
+            float swing, ItemStack item, float equip, MatrixStack matrices,
+            VertexConsumerProvider consumers, int light, CallbackInfo ci) {
+        matrices.pop();
+    }
+}

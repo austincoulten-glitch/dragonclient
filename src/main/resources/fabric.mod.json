@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "dragonclient",
+  "version": "0.2.0",
+  "name": "dragonclient",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "local.dragonclient.DragonClient"
+    ]
+  },
+  "mixins": [
+    "dragonclient.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "1.21.4",
+    "fabric-api": "*",
+    "java": ">=21"
+  },
+  "icon": "assets/dragonclient/logo.png",
+  "description": "dragonclient: visual tweaks with a purple and black menu.",
+  "license": "All-Rights-Reserved"
+}

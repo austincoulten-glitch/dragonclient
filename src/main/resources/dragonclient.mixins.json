@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "package": "local.dragonclient.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "GameRendererMixin",
+    "PlayerFovMixin",
+    "TimeMixin",
+    "FogMixin",
+    "OverlayMixin",
+    "SwingMixin",
+    "HeldItemMixin",
+    "CrosshairMixin"
+  ],
+  "injectors": { "defaultRequire": 1 }
+}
