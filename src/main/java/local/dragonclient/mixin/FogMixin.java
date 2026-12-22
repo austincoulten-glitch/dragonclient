@@ -2,25 +2,46 @@ package local.dragonclient.mixin;
 
 import local.dragonclient.Config;
 import net.minecraft.block.enums.CameraSubmersionType;
-import net.minecraft.client.render.BackgroundRenderer;
-import net.minecraft.client.render.Camera;
-import net.minecraft.client.render.Fog;
-import org.joml.Vector4f;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.fog.FogRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
-@Mixin(BackgroundRenderer.class)
+/**
+ * Pushes the fog distances far away. "Fog" covers open air and "No water effects"
+ * covers water. Lava and powder snow are left alone.
+ */
+@Mixin(FogRenderer.class)
 public class FogMixin {
-    // "Fog" removes ordinary distance fog. Lava and powder snow are left alone.
-    // "No water effects" also removes underwater fog.
-    @Inject(method = "applyFog", at = @At("HEAD"), cancellable = true)
-    private static void noFog(Camera camera, BackgroundRenderer.FogType type, Vector4f color,
-            float viewDistance, boolean thickenFog, float tickDelta, CallbackInfoReturnable<Fog> cir) {
-        CameraSubmersionType in = camera.getSubmersionType();
+    @ModifyVariable(method = "applyFog(Ljava/nio/ByteBuffer;ILorg/joml/Vector4f;FFFFFF)V",
+            at = @At("HEAD"), argsOnly = true, ordinal = 0)
+    private float environmentStart(float value) {
+        return far(value);
+    }
+
+    @ModifyVariable(method = "applyFog(Ljava/nio/ByteBuffer;ILorg/joml/Vector4f;FFFFFF)V",
+            at = @At("HEAD"), argsOnly = true, ordinal = 1)
+    private float environmentEnd(float value) {
+        return far(value);
+    }
+
+    @ModifyVariable(method = "applyFog(Ljava/nio/ByteBuffer;ILorg/joml/Vector4f;FFFFFF)V",
+            at = @At("HEAD"), argsOnly = true, ordinal = 2)
+    private float renderStart(float value) {
+        return far(value);
+    }
+
+    @ModifyVariable(method = "applyFog(Ljava/nio/ByteBuffer;ILorg/joml/Vector4f;FFFFFF)V",
+            at = @At("HEAD"), argsOnly = true, ordinal = 3)
+    private float renderEnd(float value) {
+        return far(value);
+    }
+
+    private static float far(float value) {
+        CameraSubmersionType in = MinecraftClient.getInstance().gameRenderer.getCamera().getSubmersionType();
         boolean air = in == CameraSubmersionType.NONE && Config.on("Fog");
         boolean water = in == CameraSubmersionType.WATER && Config.on("No water effects");
-        if (air || water) cir.setReturnValue(Fog.DUMMY);
+        return air || water ? 1_000_000f : value;
     }
 }

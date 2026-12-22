@@ -18,6 +18,11 @@ jobs:
           sed -i "s/1.21.11+build.+/$Y/" build.gradle
           set -o pipefail
           gradle build 2>&1 | tee build.log
+      - run: |
+          sudo apt-get install -y -q xvfb libgl1-mesa-dri > /dev/null
+          set -o pipefail
+          DRAGONCLIENT_AUDIT=1 LIBGL_ALWAYS_SOFTWARE=1 timeout 600 xvfb-run -a gradle runClient 2>&1 | tee run.log
+          grep -q 'AUDIT PASSED' run.log
       - if: always()
         run: bash .github/probe.sh
       - uses: actions/upload-artifact@v4

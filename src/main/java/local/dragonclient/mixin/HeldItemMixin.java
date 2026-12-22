@@ -2,7 +2,7 @@ package local.dragonclient.mixin;
 
 import local.dragonclient.Config;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.item.HeldItemRenderer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemStack;
@@ -17,7 +17,7 @@ public class HeldItemMixin {
     @Inject(method = "renderFirstPersonItem", at = @At("HEAD"))
     private void before(AbstractClientPlayerEntity player, float tickDelta, float pitch, Hand hand,
             float swing, ItemStack item, float equip, MatrixStack matrices,
-            VertexConsumerProvider consumers, int light, CallbackInfo ci) {
+            OrderedRenderCommandQueue queue, int light, CallbackInfo ci) {
         matrices.push();
         if (Config.on("Viewmodel")) {
             float side = hand == Hand.MAIN_HAND ? 1f : -1f;
@@ -31,7 +31,7 @@ public class HeldItemMixin {
     @Inject(method = "renderFirstPersonItem", at = @At("RETURN"))
     private void after(AbstractClientPlayerEntity player, float tickDelta, float pitch, Hand hand,
             float swing, ItemStack item, float equip, MatrixStack matrices,
-            VertexConsumerProvider consumers, int light, CallbackInfo ci) {
+            OrderedRenderCommandQueue queue, int light, CallbackInfo ci) {
         matrices.pop();
     }
 }

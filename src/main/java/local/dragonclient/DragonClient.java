@@ -4,6 +4,8 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.hud.debug.DebugHudEntries;
+import net.minecraft.client.gui.hud.debug.DebugHudEntryVisibility;
 import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.util.Identifier;
@@ -31,6 +33,11 @@ public class DragonClient implements ClientModInitializer {
     }
 
     private void tick(MinecraftClient client) {
+        if (System.getenv("DRAGONCLIENT_AUDIT") != null && client.getOverlay() == null) { // AUDIT
+            org.spongepowered.asm.mixin.MixinEnvironment.getCurrentEnvironment().audit(); // AUDIT
+            System.out.println("AUDIT PASSED"); // AUDIT
+            client.scheduleStop(); // AUDIT
+        } // AUDIT
         while (menuKey.wasPressed()) {
             client.setScreen(new MenuScreen());
         }
@@ -60,7 +67,9 @@ public class DragonClient implements ClientModInitializer {
         }
 
         if (Config.on("Chunk borders") != chunkBorders) {
-            chunkBorders = client.debugRenderer.toggleShowChunkBorder();
+            chunkBorders = Config.on("Chunk borders");
+            client.debugHudEntryList.setEntryVisibility(DebugHudEntries.CHUNK_BORDERS,
+                    chunkBorders ? DebugHudEntryVisibility.ALWAYS_ON : DebugHudEntryVisibility.NEVER);
         }
     }
 }

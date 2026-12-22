@@ -14,3 +14,5 @@ for c in client.render.GameRenderer client.render.fog.FogRenderer client.gui.hud
   done
 done
 emit signatures sig.txt
+grep -E -A6 'AUDIT|Mixin apply|InvalidInjection|Exception|Caused by|/ERROR|/FATAL' run.log | head -150 > run.txt || true
+emit launch run.txt
