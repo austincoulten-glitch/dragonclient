@@ -10,7 +10,8 @@
     "OverlayMixin",
     "SwingMixin",
     "HeldItemMixin",
-    "CrosshairMixin"
+    "CrosshairMixin",
+    "ScreenMixin"
   ],
   "injectors": { "defaultRequire": 1 }
 }

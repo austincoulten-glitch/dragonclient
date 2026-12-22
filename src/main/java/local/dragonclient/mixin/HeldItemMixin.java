@@ -10,10 +10,17 @@ import net.minecraft.util.Hand;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(HeldItemRenderer.class)
 public class HeldItemMixin {
+    // "No hand dip": items stay up instead of dropping while re-equipping.
+    @ModifyVariable(method = "renderFirstPersonItem", at = @At("HEAD"), argsOnly = true, ordinal = 3)
+    private float noDip(float equip) {
+        return Config.on("No hand dip") ? 0f : equip;
+    }
+
     @Inject(method = "renderFirstPersonItem", at = @At("HEAD"))
     private void before(AbstractClientPlayerEntity player, float tickDelta, float pitch, Hand hand,
             float swing, ItemStack item, float equip, MatrixStack matrices,

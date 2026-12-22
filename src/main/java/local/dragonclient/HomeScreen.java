@@ -18,6 +18,7 @@ public class HomeScreen extends Screen {
             "Singleplayer", "Multiplayer", "dragonclient mods", "Options", "Quit game"};
 
     private final float[] hover = new float[BUTTONS.length];
+    private final DragonRagdoll dragon = new DragonRagdoll();
     private long opened = -1;
     private long lastFrame;
 
@@ -77,11 +78,14 @@ public class HomeScreen extends Screen {
             context.drawCenteredTextWithShadow(textRenderer, BUTTONS[i], bx, by + 6, Theme.TEXT);
         }
 
-        context.drawTextWithShadow(textRenderer, "v0.4.0", 6, height - 12, Theme.MUTED);
+        context.drawTextWithShadow(textRenderer, "v0.5.0", 6, height - 12, Theme.MUTED);
         String link = "Classic menu";
         context.drawTextWithShadow(textRenderer, link, width - textRenderer.getWidth(link) - 6, height - 12,
                 overClassic(mouseX, mouseY) ? Theme.TEXT : Theme.MUTED);
         super.render(context, mouseX, mouseY, delta);
+        if (width / 2 - 100 >= 80) {
+            dragon.render(context, width / 2f + 100, width - 6, height - 16, mouseX, mouseY);
+        }
     }
 
     /** Sparks circling the logo, half behind it and half in front. */
@@ -121,11 +125,22 @@ public class HomeScreen extends Screen {
             case 1 -> client.setScreen(new MultiplayerScreen(this));
             case 2 -> client.setScreen(new MenuScreen(this));
             case 3 -> client.setScreen(new OptionsScreen(this, client.options));
-            case 4 -> client.scheduleStop();
+            case 4 -> client.setScreen(new QuitScreen(this));
             default -> {
-                return false;
+                return width / 2 - 100 >= 80 && dragon.grab(click.x(), click.y());
             }
         }
+        return true;
+    }
+
+    @Override
+    public boolean mouseDragged(Click click, double dx, double dy) {
+        return true;
+    }
+
+    @Override
+    public boolean mouseReleased(Click click) {
+        dragon.release();
         return true;
     }
 

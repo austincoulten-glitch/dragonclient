@@ -1,6 +1,8 @@
 package local.dragonclient;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
+import net.minecraft.client.render.entity.PlayerEntityRenderer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.MinecraftClient;
@@ -30,6 +32,13 @@ public class DragonClient implements ClientModInitializer {
         zoomKey = KeyBindingHelper.registerKeyBinding(
                 new KeyBinding("Zoom (hold)", GLFW.GLFW_KEY_C, category));
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
+        Effects.register();
+        Extras.register();
+        LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
+            if (renderer instanceof PlayerEntityRenderer<?> player) {
+                helper.register(new Cosmetics(player));
+            }
+        });
     }
 
     private void tick(MinecraftClient client) {
@@ -49,9 +58,11 @@ public class DragonClient implements ClientModInitializer {
             lastWorld = client.world;
             addedNightVision = false;
         }
+        Extras.tick(client);
         if (client.player == null) {
             return;
         }
+        if (!client.isPaused()) Effects.tick(client);
 
         // Fullbright: a night vision effect that exists only on your screen.
         if (Config.on("Fullbright")) {

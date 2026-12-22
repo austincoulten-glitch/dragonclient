@@ -38,7 +38,7 @@ public class SettingsScreen extends Screen {
                 sliders.add(new Slider("Size", "viewmodel.scale", 0.3f, 1.5f, 0.05f));
             }
             case "Crosshair" -> sliders.add(new Slider("Size", "crosshair.size", 1f, 12f, 1f));
-            default -> switches.addAll(List.of("Animations", "Embers", "Intro", "Home screen"));
+            default -> switches.addAll(List.of("Animations", "Embers", "Intro", "Home screen", "Theme menus"));
         }
     }
 

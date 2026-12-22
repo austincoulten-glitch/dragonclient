@@ -13,6 +13,19 @@ public class MenuScreen extends Screen {
     private record Module(String name, String about, String category, boolean settings, String glyph) {}
 
     private static final List<Module> MODULES = List.of(
+            new Module("Dragon hat", "3D dragon head on you", "Style", false, "D"),
+            new Module("China hat", "Cone hat on you", "Style", false, "^"),
+            new Module("Auras", "Sparks circle you", "Style", false, "O"),
+            new Module("Trails", "Trail while moving", "Style", false, "~"),
+            new Module("Jump & land", "Puffs when you jump", "Style", false, "J"),
+            new Module("Ambient particles", "Floating lights", "World", false, "*"),
+            new Module("Hit effects", "Sparks on hit", "Style", false, "X"),
+            new Module("Kill effects", "Burst on kill", "Style", false, "K"),
+            new Module("Target", "Health of your target", "HUD", false, "T"),
+            new Module("Light levels", "Light where you stand", "HUD", false, "L"),
+            new Module("Clouds", "Hide the clouds", "World", false, "C"),
+            new Module("Borderless fullscreen", "Fullscreen window", "HUD", false, "B"),
+            new Module("No hand dip", "Items stay raised", "HUD", false, "N"),
             new Module("Zoom", "Hold C to zoom in", "Camera", true, "Z"),
             new Module("Fullbright", "See in the dark", "World", false, "\u2600"),
             new Module("Time changer", "Pick the time of day", "World", true, "\u231A"),
@@ -25,7 +38,7 @@ public class MenuScreen extends Screen {
             new Module("No water effects", "Clear underwater view", "World", false, "\u2248"),
             new Module("Chunk borders", "Show chunk edges", "World", false, "#"));
 
-    private static final String[] TABS = {"All", "Camera", "World", "HUD"};
+    private static final String[] TABS = {"All", "Style", "Camera", "World", "HUD"};
     private static final int CARD_H = 40;
     private static final int SIDE = 72;
 

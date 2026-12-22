@@ -34,6 +34,7 @@ public final class Config {
         P.putIfAbsent("on.Embers", "true");
         P.putIfAbsent("on.Intro", "true");
         P.putIfAbsent("on.Home screen", "true");
+        P.putIfAbsent("on.Theme menus", "true");
         save();
     }
 
@@ -52,6 +53,10 @@ public final class Config {
     public static void toggle(String module) {
         P.setProperty("on." + module, Boolean.toString(!on(module)));
         save();
+    }
+
+    public static String get(String key) {
+        return P.getProperty(key);
     }
 
     public static void set(String key, String value) {
