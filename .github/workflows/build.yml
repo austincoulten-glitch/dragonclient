@@ -13,6 +13,9 @@ jobs:
         with:
           gradle-version: '9.2.1'
       - run: |
+          Y=$(curl -sf https://meta.fabricmc.net/v2/versions/yarn/1.21.11 | jq -r '.[0].version')
+          echo "::notice title=yarn::$Y"
+          sed -i "s/1.21.11+build.+/$Y/" build.gradle
           set -o pipefail
           gradle build 2>&1 | tee build.log
       - if: always()
