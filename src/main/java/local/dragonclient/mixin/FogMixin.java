@@ -39,7 +39,9 @@ public class FogMixin {
     }
 
     private static float far(float value) {
-        CameraSubmersionType in = MinecraftClient.getInstance().gameRenderer.getCamera().getSubmersionType();
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.gameRenderer == null) return value; // still starting up
+        CameraSubmersionType in = client.gameRenderer.getCamera().getSubmersionType();
         boolean air = in == CameraSubmersionType.NONE && Config.on("Fog");
         boolean water = in == CameraSubmersionType.WATER && Config.on("No water effects");
         return air || water ? 1_000_000f : value;
