@@ -50,6 +50,8 @@ public class Cosmetics extends FeatureRenderer<PlayerEntityRenderState, PlayerEn
 
         matrices.push();
         getContextModel().getHead().applyTransform(matrices);
+        float size = Config.num("hat.size", 1f);
+        matrices.scale(size, size, size);
         if (dragon) {
             queue.submitCustom(matrices, RenderLayers.entityCutoutNoCull(WHITE),
                     (entry, buffer) -> dragonHead(entry, buffer, light));

@@ -16,7 +16,12 @@ public class SettingsScreen extends Screen {
 
     private static final int[] COLORS = {
             0xFFC478FF, 0xFFFFFFFF, 0xFF78FFBE, 0xFFFF5A78, 0xFFFFD24A, 0xFF5AC8FF};
+    private static final int[] SKY = {0xFF2A1048, 0xFF0A1A3A, 0xFF5A1E7A, 0xFF7A2244, 0xFF0F4A4A, 0xFF111111};
     private static final int ROW_H = 30;
+
+    private static int[] palette(Row row) {
+        return row.key().equals("sky.color") ? SKY : COLORS;
+    }
 
     private final Screen parent;
     private final String page;
@@ -55,6 +60,8 @@ public class SettingsScreen extends Screen {
                 slider("Thickness", "outline.width", 1f, 6f, 1f);
                 color("Accent color", "accent");
             }
+            case "Dragon hat" -> slider("Hat size", "hat.size", 0.6f, 1.4f, 0.05f);
+            case "Custom sky" -> color("Sky color", "sky.color");
             case "Auras" -> slider("Sparks in the ring", "aura.count", 1f, 6f, 1f);
             case "Hit effects" -> slider("Sparks per hit", "hit.count", 4f, 60f, 2f);
             case "Particles" -> slider("Extra crit particles", "particles.count", 2f, 40f, 2f);
@@ -138,12 +145,13 @@ public class SettingsScreen extends Screen {
                 }
                 case COLOR -> {
                     UI.text(context, row.label(), x + 16, ry + rh / 2 - 5, Theme.TEXT);
-                    int selected = Config.color(row.key(), COLORS[0]);
-                    for (int c = 0; c < COLORS.length; c++) {
-                        int cx = x + w - 16 - (COLORS.length - c) * 17;
+                    int[] colors = palette(row);
+                    int selected = Config.color(row.key(), colors[0]);
+                    for (int c = 0; c < colors.length; c++) {
+                        int cx = x + w - 16 - (colors.length - c) * 17;
                         int cy = ry + rh / 2 - 8;
-                        if (COLORS[c] == selected) UI.round(context, cx, cy, 15, 15, 8, Theme.TEXT);
-                        UI.round(context, cx + 2, cy + 2, 11, 11, 6, COLORS[c]);
+                        if (colors[c] == selected) UI.round(context, cx, cy, 15, 15, 8, Theme.TEXT);
+                        UI.round(context, cx + 2, cy + 2, 11, 11, 6, colors[c]);
                     }
                 }
             }
@@ -185,9 +193,10 @@ public class SettingsScreen extends Screen {
                         String.valueOf(((int) Config.num(row.key(), 0) + 1) % row.choices().length));
                 case SWITCH -> Config.toggle(row.key());
                 case COLOR -> {
-                    for (int c = 0; c < COLORS.length; c++) {
-                        int cx = x + w - 16 - (COLORS.length - c) * 17;
-                        if (mx >= cx && mx < cx + 17) Config.set(row.key(), String.format("%08X", COLORS[c]));
+                    int[] colors = palette(row);
+                    for (int c = 0; c < colors.length; c++) {
+                        int cx = x + w - 16 - (colors.length - c) * 17;
+                        if (mx >= cx && mx < cx + 17) Config.set(row.key(), String.format("%08X", colors[c]));
                     }
                 }
             }

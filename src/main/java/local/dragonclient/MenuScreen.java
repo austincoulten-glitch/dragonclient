@@ -13,7 +13,7 @@ public class MenuScreen extends Screen {
     private record Module(String name, String about, String category, boolean settings, String glyph) {}
 
     private static final List<Module> MODULES = List.of(
-            new Module("Dragon hat", "3D dragon head on you", "Style", false, "D"),
+            new Module("Dragon hat", "3D dragon head on you", "Style", true, "D"),
             new Module("China hat", "Cone hat on you", "Style", false, "^"),
             new Module("Auras", "Sparks circle you", "Style", true, "O"),
             new Module("Trails", "Trail while moving", "Style", false, "~"),
@@ -49,6 +49,13 @@ public class MenuScreen extends Screen {
             new Module("Block animation", "Old-style sword block", "HUD", false, ""),
             new Module("Item and body glow", "Outline on yourself", "Style", false, ""),
             new Module("Particles", "Extra crits on hit", "Style", true, ""),
+            new Module("3D menu", "Menus follow your mouse", "HUD", false, ""),
+            new Module("No bedrock", "Hides bedrock blocks", "World", false, ""),
+            new Module("Legacy visuals", "Old flat lighting", "World", false, ""),
+            new Module("HD look", "Sharper blending and range", "World", false, ""),
+            new Module("Smooth outline", "Soft glow on blocks", "Style", false, ""),
+            new Module("Sky", "Dragon dusk sky", "World", false, ""),
+            new Module("Custom sky", "Pick your sky color", "World", true, ""),
             new Module("Zoom", "Hold C to zoom in", "Camera", true, "Z"),
             new Module("Fullbright", "See in the dark", "World", false, "\u2600"),
             new Module("Time changer", "Pick the time of day", "World", true, "\u231A"),
@@ -76,6 +83,7 @@ public class MenuScreen extends Screen {
     private long lastFrame;
     private float scroll;
     private float scrollTarget;
+    private int baseX, baseY;
     private int x, y, w, h;
 
     public MenuScreen(Screen parent) {
@@ -88,8 +96,8 @@ public class MenuScreen extends Screen {
     protected void init() {
         w = Math.min(380, width - 16);
         h = Math.min(236, height - 16);
-        x = (width - w) / 2;
-        y = (height - h) / 2;
+        baseX = x = (width - w) / 2;
+        baseY = y = (height - h) / 2;
         search = new TextFieldWidget(textRenderer, x + w - 119, y + 17, 104, 12, Text.literal("Search"));
         search.setDrawsBackground(false);
         search.setText(query);
@@ -135,6 +143,13 @@ public class MenuScreen extends Screen {
         lastFrame = Theme.now();
         scroll += (scrollTarget - scroll) * step;
         int rise = (int) ((1f - Theme.ease(opened, 350f)) * 30);
+        if (Config.on("3D menu")) {
+            x = baseX + Math.round((width / 2f - mouseX) / width * 14);
+            y = baseY + Math.round((height / 2f - mouseY) / height * 9);
+        } else {
+            x = baseX;
+            y = baseY;
+        }
         context.getMatrices().pushMatrix();
         context.getMatrices().translate(0, rise);
 

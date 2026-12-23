@@ -37,6 +37,7 @@ public final class Config {
         P.putIfAbsent("on.Theme menus", "true");
         P.putIfAbsent("on.Watermark", "true");
         P.putIfAbsent("accent", "FFC478FF");
+        P.putIfAbsent("sky.color", "FF2A1048");
         save();
     }
 

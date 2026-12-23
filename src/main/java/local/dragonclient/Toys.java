@@ -45,18 +45,13 @@ public final class Toys {
             if (broken[i] != 0) continue;
             int cx = (int) (CRYSTALS[i][0] * width);
             int cy = (int) (CRYSTALS[i][1] * height + Theme.wave(700.0, i * 2) * 5);
-            Theme.glow(context, cx, cy, 26, Theme.LIGHT);
-            for (int dy = -13; dy <= 13; dy++) {
-                int half = (13 - Math.abs(dy)) / 2 + 1;
-                context.fill(cx - half, cy + dy, cx, cy + dy + 1, 0xFFC488FA);
-                context.fill(cx, cy + dy, cx + half, cy + dy + 1, 0xFF7A3CC0);
-            }
+            Theme.crystal(context, cx, cy, 34);
         }
         ripples.removeIf(r -> now - r.born() > 500);
         for (Ripple r : ripples) {
             int size = 10 + (int) ((now - r.born()) / 12);
             int a = Math.max(0, 255 - (int) ((now - r.born()) / 2));
-            Theme.glow(context, (int) r.x(), (int) r.y(), size, Theme.LIGHT);
+            Theme.glow(context, (int) r.x(), (int) r.y(), size, Theme.alpha(Theme.LIGHT, a / 255f));
             Theme.logo(context, (int) r.x() - 8, (int) r.y() - 8 - size / 4, a > 90 ? 16 : 10);
         }
         sparks.removeIf(p -> now - p.born() > 900);

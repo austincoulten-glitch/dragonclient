@@ -13,7 +13,8 @@ import net.minecraft.util.Identifier;
 public final class Packs {
     private static final Map<String, String> PACKS = Map.of(
             "Clear glass", "clear_glass", "Hide plants", "hide_plants", "Clear water", "clear_water",
-            "Custom totem", "custom_totem", "Knives", "knives", "Glint color", "glint");
+            "Custom totem", "custom_totem", "Knives", "knives", "Glint color", "glint",
+            "No bedrock", "no_bedrock");
 
     public static void register() {
         FabricLoader.getInstance().getModContainer("dragonclient").ifPresent(mod -> PACKS.forEach((name, path) ->

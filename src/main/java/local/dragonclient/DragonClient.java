@@ -23,6 +23,7 @@ public class DragonClient implements ClientModInitializer {
     private boolean chunkBorders;
     private Object lastWorld;
     private boolean introShown;
+    private boolean titled;
 
     @Override
     public void onInitializeClient() {
@@ -47,7 +48,10 @@ public class DragonClient implements ClientModInitializer {
     }
 
     private void tick(MinecraftClient client) {
-        if (client.getOverlay() == null) client.getWindow().setTitle("dragonclient");
+        if (!titled && client.getOverlay() == null) {
+            client.getWindow().setTitle("dragonclient");
+            titled = true;
+        }
         while (menuKey.wasPressed()) {
             client.setScreen(new MenuScreen(null));
         }

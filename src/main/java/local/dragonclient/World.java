@@ -70,7 +70,7 @@ public final class World {
                     living.getWidth(), Theme.now() / 700f, accent);
         }
 
-        if (Config.on("Block outline") && client.crosshairTarget instanceof BlockHitResult hit
+        if ((Config.on("Block outline") || Config.on("Smooth outline")) && client.crosshairTarget instanceof BlockHitResult hit
                 && hit.getType() == HitResult.Type.BLOCK) {
             VoxelShape shape = client.world.getBlockState(hit.getBlockPos()).getOutlineShape(client.world, hit.getBlockPos());
             if (!shape.isEmpty()) {
@@ -80,7 +80,15 @@ public final class World {
                 double z = hit.getBlockPos().getZ() - camera.z;
                 float r = Config.num("outline.width", 2f) * 0.005f;
                 int color = Theme.alpha(accent, 1f);
-                shape.forEachEdge((x0, y0, z0, x1, y1, z1) -> bar(matrices.peek(), buffer, color,
+                if (Config.on("Smooth outline")) {
+                    float pulse = 0.14f + 0.06f * (float) Math.sin(Theme.now() / 300.0);
+                    var box = shape.getBoundingBox();
+                    bar(matrices.peek(), buffer, Theme.alpha(accent, pulse), (float) (x + box.minX) - 0.002f,
+                            (float) (y + box.minY) - 0.002f, (float) (z + box.minZ) - 0.002f,
+                            (float) (x + box.maxX) + 0.002f, (float) (y + box.maxY) + 0.002f,
+                            (float) (z + box.maxZ) + 0.002f);
+                }
+                if (Config.on("Block outline")) shape.forEachEdge((x0, y0, z0, x1, y1, z1) -> bar(matrices.peek(), buffer, color,
                         (float) (x + Math.min(x0, x1)) - r, (float) (y + Math.min(y0, y1)) - r,
                         (float) (z + Math.min(z0, z1)) - r, (float) (x + Math.max(x0, x1)) + r,
                         (float) (y + Math.max(y0, y1)) + r, (float) (z + Math.max(z0, z1)) + r));

@@ -14,6 +14,9 @@ public final class Options {
         apply("Lower detail", "shadows", o.getEntityShadows(), false, Boolean::valueOf);
         apply("Lower detail", "distance", o.getViewDistance(), 6, Integer::valueOf);
         apply("Lower detail", "blend", o.getBiomeBlendRadius(), 0, Integer::valueOf);
+        apply("HD look", "hd_blend", o.getBiomeBlendRadius(), 7, Integer::valueOf);
+        apply("HD look", "hd_entities", o.getEntityDistanceScaling(), 1.5, Double::valueOf);
+        apply("Legacy visuals", "legacy_ao", o.getAo(), false, Boolean::valueOf);
         apply("Sound filters", "weather", o.getSoundVolumeOption(SoundCategory.WEATHER), 0.0, Double::valueOf);
         apply("Sound filters", "ambient", o.getSoundVolumeOption(SoundCategory.AMBIENT), 0.0, Double::valueOf);
     }

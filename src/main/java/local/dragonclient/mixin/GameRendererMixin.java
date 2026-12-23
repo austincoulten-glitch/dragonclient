@@ -1,7 +1,7 @@
 package local.dragonclient.mixin;
 
 import local.dragonclient.Config;
-import local.dragonclient.DragonClient;
+import local.dragonclient.Zoom;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.util.math.MatrixStack;
@@ -15,8 +15,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class GameRendererMixin {
     @Inject(method = "getFov", at = @At("RETURN"), cancellable = true)
     private void zoom(Camera camera, float tickDelta, boolean changingFov, CallbackInfoReturnable<Float> cir) {
-        if (changingFov && Config.on("Zoom") && DragonClient.zoomKey.isPressed()) {
-            cir.setReturnValue(cir.getReturnValueF() / Math.max(1f, Config.num("zoom.factor", 4f)));
+        if (changingFov && Config.on("Zoom")) {
+            float factor = Zoom.update();
+            if (factor > 1.001f) cir.setReturnValue(cir.getReturnValueF() / factor);
         }
     }
 
