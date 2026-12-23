@@ -69,13 +69,14 @@ public final class World {
         if (!CIRCLES.isEmpty()) {
             List<Circle> list = new ArrayList<>(CIRCLES);
             float size = Config.num("circle.size", 1.2f);
+            int tint = (int) Config.num("circle.style", 0) == 0 ? 0xFFFFFFFF : accent; // the logo keeps its own colors
             context.commandQueue().submitCustom(matrices, RenderLayers.entityTranslucentEmissive(circleTexture()),
                     (entry, buffer) -> {
                         for (Circle c : list) {
                             float t = (Theme.now() - c.born()) / life;
                             float grow = 1f - (1f - t) * (1f - t) * (1f - t);
                             disc(entry, buffer, camera, c.at(), size * (0.2f + 0.8f * grow), t * 2.5f,
-                                    Theme.alpha(accent, Math.min(1f, (1f - t) * 1.8f)));
+                                    Theme.alpha(tint, Math.min(1f, (1f - t) * 1.8f)));
                         }
                     });
         }
