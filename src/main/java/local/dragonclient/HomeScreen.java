@@ -70,7 +70,7 @@ public class HomeScreen extends Screen {
         }
 
         UI.brand(context, 6, height - 24);
-        UI.text(context, "v0.6.1", 6, 6, Theme.MUTED);
+        UI.text(context, "v0.6.2", 6, 6, Theme.MUTED);
         String link = "Classic menu";
         UI.text(context, link, width - UI.width(link) - 6, height - 12,
                 overClassic(mouseX, mouseY) ? Theme.TEXT : Theme.MUTED);

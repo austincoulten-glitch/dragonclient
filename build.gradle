@@ -2,7 +2,7 @@ plugins {
     id 'fabric-loom' version '1.14-SNAPSHOT'
 }
 
-version = '0.6.1'
+version = '0.6.2'
 group = 'local.dragonclient'
 
 dependencies {
