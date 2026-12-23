@@ -50,7 +50,10 @@ public final class World {
         wasOnGround = ground;
     }
 
+    public static int spawned;
+
     public static void spawn(MinecraftClient client) {
+        spawned++;
         CIRCLES.add(new Circle(new Vec3d(client.player.lastX, client.player.lastY, client.player.lastZ), Theme.now()));
     }
 
