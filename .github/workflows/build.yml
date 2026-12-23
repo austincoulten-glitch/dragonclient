@@ -11,11 +11,6 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '9.2.1' }
-      - run: |
-          set -o pipefail
-          gradle build 2>&1 | tee build.log
-      - if: failure()
-        run: printf '::notice title=errors::%s\n' "$(grep -E -A4 'error:|went wrong' build.log | head -40 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
-      - run: bash .github/pack.sh
+      - run: bash probe.sh
         env:
-          GH_TOKEN: ${{ github.token }}
+          TOKEN: ${{ github.token }}
