@@ -8,7 +8,10 @@ import net.minecraft.sound.SoundCategory;
 
 /** Modules that change a game option while on, then put your own value back. */
 public final class Options {
+    private static int n;
+
     public static void tick(MinecraftClient client) {
+        if (n++ % 10 != 0) return;
         GameOptions o = client.options;
         apply("Menu blur", "blur", o.getMenuBackgroundBlurriness(), 0, Integer::valueOf);
         apply("Lower detail", "shadows", o.getEntityShadows(), false, Boolean::valueOf);

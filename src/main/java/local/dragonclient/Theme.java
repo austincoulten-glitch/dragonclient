@@ -146,7 +146,7 @@ public final class Theme {
 
     public static void frame(DrawContext context, int x, int y, int w, int h) {
         int edge = mix(PURPLE, LIGHT, 0.5f + 0.5f * wave(600.0, 0));
-        for (int i = 6; i >= 2; i -= 2) {
+        for (int i = 6; i >= 3; i -= 3) {
             UI.round(context, x - i, y - i, w + i * 2, h + i * 2, 10 + i, alpha(edge, 0.07f));
         }
         UI.round(context, x - 1, y - 1, w + 2, h + 2, 11, edge);

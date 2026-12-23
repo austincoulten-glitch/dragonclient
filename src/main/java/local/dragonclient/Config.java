@@ -47,6 +47,8 @@ public final class Config {
         P.putIfAbsent("hit.count", "14");
         P.putIfAbsent("particles.count", "12");
         P.putIfAbsent("crosshair.gap", "0");
+        ON.clear();
+        version++;
         save();
     }
 
@@ -58,12 +60,22 @@ public final class Config {
         }
     }
 
+    private static final java.util.HashMap<String, Boolean> ON = new java.util.HashMap<>();
+    public static int version;
+
     public static boolean on(String module) {
-        return Boolean.parseBoolean(P.getProperty("on." + module, "false"));
+        Boolean cached = ON.get(module);
+        if (cached == null) {
+            cached = Boolean.parseBoolean(P.getProperty("on." + module, "false"));
+            ON.put(module, cached);
+        }
+        return cached;
     }
 
     public static void toggle(String module) {
         P.setProperty("on." + module, Boolean.toString(!on(module)));
+        ON.clear();
+        version++;
         save();
     }
 
@@ -73,6 +85,8 @@ public final class Config {
 
     public static void set(String key, String value) {
         P.setProperty(key, value);
+        ON.clear();
+        version++;
     }
 
     public static float num(String key, float fallback) {

@@ -22,18 +22,25 @@ public final class Packs {
                         Text.literal("dragonclient " + name), PackActivationType.NORMAL)));
     }
 
+    private static int lastVersion = -1;
+    private static int ticks;
+
     public static void tick(MinecraftClient client) {
+        // Only look when a setting changed (and once in a while), never every tick.
+        if (Config.version == lastVersion && ++ticks % 400 != 0) return;
         // Wait until menus are closed so switching several at once reloads only once.
         if (client.getOverlay() != null || client.currentScreen instanceof MenuScreen) return;
+        lastVersion = Config.version;
         ResourcePackManager manager = client.getResourcePackManager();
+        java.util.Collection<String> ids = manager.getIds();
+        java.util.Collection<String> enabledIds = manager.getEnabledIds();
         boolean changed = false;
         for (Map.Entry<String, String> pack : PACKS.entrySet()) {
-            for (String id : manager.getIds().stream().toList()) {
-                if (!id.endsWith(pack.getValue()) || !id.contains("dragonclient")) continue;
-                boolean enabled = manager.getEnabledIds().contains(id);
-                if (Config.on(pack.getKey()) != enabled) {
-                    changed |= enabled ? manager.disable(id) : manager.enable(id);
-                }
+            String id = "dragonclient:" + pack.getValue();
+            if (!ids.contains(id)) continue;
+            boolean enabled = enabledIds.contains(id);
+            if (Config.on(pack.getKey()) != enabled) {
+                changed |= enabled ? manager.disable(id) : manager.enable(id);
             }
         }
         if (changed) client.reloadResources();

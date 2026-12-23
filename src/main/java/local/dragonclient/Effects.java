@@ -81,7 +81,7 @@ public final class Effects {
         age++;
         double x = player.getX(), y = player.getY(), z = player.getZ();
 
-        watch(client);
+        if (Config.on("Death animations") || Config.on("Explosions")) watch(client);
         if (Config.on("Hand sway")) { // "Hand sway" holds your hand still while you turn.
             player.renderYaw = player.lastRenderYaw = player.getYaw();
             player.renderPitch = player.lastRenderPitch = player.getPitch();
