@@ -5,6 +5,17 @@ plugins {
 version = '0.6.1'
 group = 'local.dragonclient'
 
+fabricApi {
+    configureTests {
+        createSourceSet = false
+        modId = "dragonclient"
+        enableGameTests = false
+        enableClientGameTests = true
+        eula = true
+        clearRunDirectory = true
+    }
+}
+
 dependencies {
     minecraft 'com.mojang:minecraft:1.21.11'
     mappings 'net.fabricmc:yarn:1.21.11+build.6:v2'

@@ -7,6 +7,9 @@
   "entrypoints": {
     "client": [
       "local.dragonclient.DragonClient"
+    ],
+    "fabric-client-gametest": [
+      "local.dragonclient.PreviewTest"
     ]
   },
   "mixins": [

@@ -68,6 +68,10 @@ public class MenuScreen extends Screen {
             new Module("No water effects", "Clear underwater view", "World", false, "\u2248"),
             new Module("Chunk borders", "Show chunk edges", "World", false, "#"));
 
+    public static List<String> allNames() {
+        return MODULES.stream().map(Module::name).toList();
+    }
+
     private static final String[] TABS = {"All", "Style", "Camera", "World", "HUD"};
     private static final int CARD_H = 40;
     private static final int SIDE = 72;
