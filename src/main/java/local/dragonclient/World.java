@@ -25,17 +25,31 @@ public final class World {
     private static final String[] STYLES = {"logo", "ring", "rune"};
     private static boolean wasOnGround = true;
 
+    /** Which world render event draws things: 0 before entities, 1 after entities, 2 before translucent. */
+    public static int event = 1;
+
     public static void register() {
-        WorldRenderEvents.BEFORE_TRANSLUCENT.register(World::render);
+        WorldRenderEvents.BEFORE_ENTITIES.register(context -> {
+            if (event == 0) render(context);
+        });
+        WorldRenderEvents.AFTER_ENTITIES.register(context -> {
+            if (event == 1) render(context);
+        });
+        WorldRenderEvents.BEFORE_TRANSLUCENT.register(context -> {
+            if (event == 2) render(context);
+        });
     }
 
     public static void tick(MinecraftClient client) {
         boolean ground = client.player.isOnGround();
         if (Config.on("Jump circles") && wasOnGround && !ground && client.player.getVelocity().y > 0) {
-            CIRCLES.add(new Circle(new Vec3d(client.player.lastX, client.player.lastY, client.player.lastZ),
-                    Theme.now()));
+            spawn(client);
         }
         wasOnGround = ground;
+    }
+
+    public static void spawn(MinecraftClient client) {
+        CIRCLES.add(new Circle(new Vec3d(client.player.lastX, client.player.lastY, client.player.lastZ), Theme.now()));
     }
 
     private static Identifier circleTexture() {
@@ -53,60 +67,69 @@ public final class World {
         float life = Config.num("circle.seconds", 1.2f) * 1000f;
         CIRCLES.removeIf(c -> Theme.now() - c.born() > life);
         if (!CIRCLES.isEmpty()) {
-            VertexConsumer buffer = context.consumers().getBuffer(RenderLayers.entityTranslucentEmissive(circleTexture()));
-            for (Circle c : CIRCLES) {
-                float t = (Theme.now() - c.born()) / life;
-                float grow = 1f - (1f - t) * (1f - t) * (1f - t);
-                float radius = Config.num("circle.size", 1.2f) * (0.2f + 0.8f * grow);
-                disc(matrices, buffer, camera, c.at(), radius, t * 2.5f, Theme.alpha(accent, Math.min(1f, (1f - t) * 1.8f)));
-            }
+            List<Circle> list = new ArrayList<>(CIRCLES);
+            float size = Config.num("circle.size", 1.2f);
+            context.commandQueue().submitCustom(matrices, RenderLayers.entityTranslucentEmissive(circleTexture()),
+                    (entry, buffer) -> {
+                        for (Circle c : list) {
+                            float t = (Theme.now() - c.born()) / life;
+                            float grow = 1f - (1f - t) * (1f - t) * (1f - t);
+                            disc(entry, buffer, camera, c.at(), size * (0.2f + 0.8f * grow), t * 2.5f,
+                                    Theme.alpha(accent, Math.min(1f, (1f - t) * 1.8f)));
+                        }
+                    });
         }
 
         if (Config.on("Target") && client.targetedEntity instanceof LivingEntity living && living.isAlive()) {
-            VertexConsumer buffer = context.consumers().getBuffer(
-                    RenderLayers.entityTranslucentEmissive(Identifier.of("dragonclient", "circle_rune.png")));
             double h = living.getHeight() * (0.5 + 0.45 * Math.sin(Theme.now() / 350.0));
-            disc(matrices, buffer, camera, new Vec3d(living.getX(), living.getY() + h, living.getZ()),
-                    living.getWidth(), Theme.now() / 700f, accent);
+            Vec3d at = new Vec3d(living.getX(), living.getY() + h, living.getZ());
+            float radius = living.getWidth();
+            context.commandQueue().submitCustom(matrices,
+                    RenderLayers.entityTranslucentEmissive(Identifier.of("dragonclient", "circle_rune.png")),
+                    (entry, buffer) -> disc(entry, buffer, camera, at, radius, Theme.now() / 700f, accent));
         }
 
         if ((Config.on("Block outline") || Config.on("Smooth outline")) && client.crosshairTarget instanceof BlockHitResult hit
                 && hit.getType() == HitResult.Type.BLOCK) {
             VoxelShape shape = client.world.getBlockState(hit.getBlockPos()).getOutlineShape(client.world, hit.getBlockPos());
             if (!shape.isEmpty()) {
-                VertexConsumer buffer = context.consumers().getBuffer(RenderLayers.entityTranslucentEmissive(WHITE));
                 double x = hit.getBlockPos().getX() - camera.x;
                 double y = hit.getBlockPos().getY() - camera.y;
                 double z = hit.getBlockPos().getZ() - camera.z;
                 float r = Config.num("outline.width", 2f) * 0.005f;
-                int color = Theme.alpha(accent, 1f);
-                if (Config.on("Smooth outline")) {
-                    float pulse = 0.14f + 0.06f * (float) Math.sin(Theme.now() / 300.0);
-                    var box = shape.getBoundingBox();
-                    bar(matrices.peek(), buffer, Theme.alpha(accent, pulse), (float) (x + box.minX) - 0.002f,
-                            (float) (y + box.minY) - 0.002f, (float) (z + box.minZ) - 0.002f,
-                            (float) (x + box.maxX) + 0.002f, (float) (y + box.maxY) + 0.002f,
-                            (float) (z + box.maxZ) + 0.002f);
-                }
-                if (Config.on("Block outline")) shape.forEachEdge((x0, y0, z0, x1, y1, z1) -> bar(matrices.peek(), buffer, color,
-                        (float) (x + Math.min(x0, x1)) - r, (float) (y + Math.min(y0, y1)) - r,
-                        (float) (z + Math.min(z0, z1)) - r, (float) (x + Math.max(x0, x1)) + r,
-                        (float) (y + Math.max(y0, y1)) + r, (float) (z + Math.max(z0, z1)) + r));
+                boolean edges = Config.on("Block outline");
+                boolean fill = Config.on("Smooth outline");
+                context.commandQueue().submitCustom(matrices, RenderLayers.entityTranslucentEmissive(WHITE),
+                        (entry, buffer) -> {
+                            if (fill) {
+                                float pulse = 0.14f + 0.06f * (float) Math.sin(Theme.now() / 300.0);
+                                var box = shape.getBoundingBox();
+                                bar(entry, buffer, Theme.alpha(accent, pulse), (float) (x + box.minX) - 0.002f,
+                                        (float) (y + box.minY) - 0.002f, (float) (z + box.minZ) - 0.002f,
+                                        (float) (x + box.maxX) + 0.002f, (float) (y + box.maxY) + 0.002f,
+                                        (float) (z + box.maxZ) + 0.002f);
+                            }
+                            if (edges) {
+                                shape.forEachEdge((x0, y0, z0, x1, y1, z1) -> bar(entry, buffer, accent,
+                                        (float) (x + Math.min(x0, x1)) - r, (float) (y + Math.min(y0, y1)) - r,
+                                        (float) (z + Math.min(z0, z1)) - r, (float) (x + Math.max(x0, x1)) + r,
+                                        (float) (y + Math.max(y0, y1)) + r, (float) (z + Math.max(z0, z1)) + r));
+                            }
+                        });
             }
         }
     }
 
     /** A flat textured square lying on the ground, turned by the given angle. */
-    private static void disc(MatrixStack matrices, VertexConsumer v, Vec3d camera, Vec3d at, float radius,
+    private static void disc(MatrixStack.Entry e, VertexConsumer v, Vec3d camera, Vec3d at, float radius,
             float angle, int color) {
-        MatrixStack.Entry e = matrices.peek();
         float x = (float) (at.x - camera.x), y = (float) (at.y - camera.y) + 0.02f, z = (float) (at.z - camera.z);
         float[][] uv = {{0, 0}, {0, 1}, {1, 1}, {1, 0}};
+        float cos = (float) Math.cos(angle), sin = (float) Math.sin(angle);
         for (boolean back : new boolean[] {false, true}) {
             for (int i = 0; i < 4; i++) {
                 float[] t = uv[back ? 3 - i : i];
                 float dx = (t[0] * 2 - 1) * radius, dz = (t[1] * 2 - 1) * radius;
-                float cos = (float) Math.cos(angle), sin = (float) Math.sin(angle);
                 point(e, v, x + dx * cos - dz * sin, y, z + dx * sin + dz * cos, t[0], t[1], color);
             }
         }

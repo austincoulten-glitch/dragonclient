@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** "Sky" and "Custom sky": tint the sky and horizon color in worlds that have a sky. */
+/** "Sky" and "Custom sky": tint the horizon (here) and the sky dome (SkyDomeMixin). */
 @Mixin(FogRenderer.class)
 public class SkyMixin {
     @Inject(method = "applyFog(Lnet/minecraft/client/render/Camera;ILnet/minecraft/client/render/RenderTickCounter;FLnet/minecraft/client/world/ClientWorld;)Lorg/joml/Vector4f;",

@@ -38,6 +38,15 @@ public final class Config {
         P.putIfAbsent("on.Watermark", "true");
         P.putIfAbsent("accent", "FFC478FF");
         P.putIfAbsent("sky.color", "FF2A1048");
+        P.putIfAbsent("circle.style", "0");
+        P.putIfAbsent("circle.size", "1.2");
+        P.putIfAbsent("circle.seconds", "1.2");
+        P.putIfAbsent("hat.size", "1.0");
+        P.putIfAbsent("outline.width", "2");
+        P.putIfAbsent("aura.count", "2");
+        P.putIfAbsent("hit.count", "14");
+        P.putIfAbsent("particles.count", "12");
+        P.putIfAbsent("crosshair.gap", "0");
         save();
     }
 

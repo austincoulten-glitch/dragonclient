@@ -79,7 +79,7 @@ public final class Theme {
         int x = -UI.width(text) / 2;
         for (int i = 0; i < text.length(); i++) {
             String letter = text.substring(i, i + 1);
-            int dy = Math.round(wave(300.0, i * 0.55) * 1.4f);
+            int dy = Math.round(wave(300.0, i * 0.55) * 0.9f);
             int color = mix(0xFFB070F0, 0xFFF4E2FF, 0.5f + 0.5f * wave(450.0, -i * 0.4));
             UI.text(context, letter, x, dy, color);
             x += UI.width(letter);

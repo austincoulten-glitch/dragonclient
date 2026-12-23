@@ -17,7 +17,8 @@
     "ProjectionMixin",
     "LabelMixin",
     "GlowMixin",
-    "SkyMixin"
+    "SkyMixin",
+    "SkyDomeMixin"
   ],
   "injectors": { "defaultRequire": 1 }
 }
