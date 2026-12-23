@@ -24,6 +24,8 @@ public final class World {
     private static final Identifier WHITE = Identifier.of("dragonclient", "white.png");
     private static final String[] STYLES = {"logo", "ring", "rune"};
     private static boolean wasOnGround = true;
+    /** A normal that points "up" on screen, so the game lights everything evenly from any camera angle. */
+    private static org.joml.Vector3f lit = new org.joml.Vector3f(0f, 1f, 0f);
 
     /** Which world render event draws things: 0 before entities, 1 after entities, 2 before translucent. */
     public static int event = 1;
@@ -61,6 +63,7 @@ public final class World {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.world == null) return;
         Vec3d camera = context.worldState().cameraRenderState.pos;
+        lit = new org.joml.Vector3f(0f, 1f, 0f).rotate(context.worldState().cameraRenderState.orientation);
         MatrixStack matrices = context.matrices();
         int accent = Config.color("accent", Theme.LIGHT);
 
@@ -150,6 +153,6 @@ public final class World {
     private static void point(MatrixStack.Entry e, VertexConsumer v, float x, float y, float z, float u, float t,
             int color) {
         v.vertex(e, x, y, z).color(color).texture(u, t).overlay(OverlayTexture.DEFAULT_UV)
-                .light(0xF000F0).normal(e, 0, 1, 0);
+                .light(0xF000F0).normal(e, lit.x, lit.y, lit.z);
     }
 }
